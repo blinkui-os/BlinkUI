@@ -1336,6 +1336,7 @@ int main (int argc, char *argv[]) {
 	uint32_t ticker_start = 0;
 	#define TICKER_PAUSE 1200 // ms before and after scrolling
 	#define TICKER_SPEED 40   // pixels per second (before SCALE1)
+	#define TICKER_CYCLES 3   // scroll this many times, then rest until reselected
 	int show_version = 0;
 	int show_setting = 0; // 1=brightness,2=volume
 	int was_online = PLAT_isOnline();
@@ -1640,14 +1641,21 @@ int main (int argc, char *argv[]) {
 						int visible_width = max_width-SCALE1(BUTTON_PADDING*2);
 						int full_width = 0;
 						if (j==selected_row) TTF_SizeUTF8(font.large, full_name, &full_width, NULL);
+						int ticker_on = 0;
+						uint32_t now = 0, scroll_ms = 0, cycle_ms = 0;
+						int overflow = 0, speed = SCALE1(TICKER_SPEED);
 						if (j==selected_row && full_width>visible_width) {
-							// BlinkUI: scroll the full name inside the pill
-							uint32_t now = SDL_GetTicks();
+							now = SDL_GetTicks();
 							if (ticker_entry!=entry) { ticker_entry = entry; ticker_start = now; }
-							int overflow = full_width - visible_width;
-							int speed = SCALE1(TICKER_SPEED);
-							uint32_t scroll_ms = overflow * 1000 / speed;
-							uint32_t t = (now - ticker_start) % (TICKER_PAUSE + scroll_ms + TICKER_PAUSE);
+							overflow = full_width - visible_width;
+							scroll_ms = overflow * 1000 / speed;
+							cycle_ms = TICKER_PAUSE + scroll_ms + TICKER_PAUSE;
+							ticker_on = (now - ticker_start) < cycle_ms * TICKER_CYCLES;
+						}
+						else if (j==selected_row) ticker_entry = NULL;
+						if (ticker_on) {
+							// BlinkUI: scroll the full name inside the pill
+							uint32_t t = (now - ticker_start) % cycle_ms;
 							int offset = 0;
 							if (t>=TICKER_PAUSE+scroll_ms) offset = overflow;
 							else if (t>=TICKER_PAUSE) offset = (t-TICKER_PAUSE) * speed / 1000;
@@ -1665,7 +1673,6 @@ int main (int argc, char *argv[]) {
 							ticker_running = 1;
 						}
 						else {
-						if (j==selected_row) ticker_entry = NULL;
 						SDL_Surface* text = TTF_RenderUTF8_Blended(font.large, display_name, text_color);
 						SDL_BlitSurface(text, &(SDL_Rect){
 							0,
@@ -1711,7 +1718,6 @@ int main (int argc, char *argv[]) {
 			GFX_flip(screen);
 			dirty = 0;
 			ticker_dirty = ticker_running;
-			if (!ticker_running) ticker_entry = NULL;
 		}
 		else GFX_sync();
 		
