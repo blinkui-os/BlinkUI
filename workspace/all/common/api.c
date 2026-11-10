@@ -942,7 +942,14 @@ static struct SND_Context {
 	
 	SND_Resampler resample;
 } snd = {0};
+// BlinkUI: audio diagnostics
+static volatile int pp_underruns = 0;
+static volatile int pp_empty = 0;
+static volatile int pp_callbacks = 0;
+static uint32_t pp_last_log = 0;
+static int pp_batches = 0;
 static void SND_audioCallback(void* userdata, uint8_t* stream, int len) { // plat_sound_callback
+	pp_callbacks++;
 	
 	// return (void)memset(stream,0,len); // TODO: tmp, silent
 	
@@ -966,6 +973,7 @@ static void SND_audioCallback(void* userdata, uint8_t* stream, int len) { // pla
 		if (snd.frame_out>=snd.frame_count) snd.frame_out = 0;
 	}
 	
+	if (len>0) { if (len==SAMPLES) pp_empty++; else pp_underruns++; }
 	int zero = len>0 && len==SAMPLES;
 	if (zero) return (void)memset(out,0,len*(sizeof(int16_t) * 2));
 	// else if (len>=5) LOG_info("%8i BUFFER UNDERRUN (%i/%i frames)\n", ms(), len,full_len);
@@ -1019,19 +1027,73 @@ static int SND_resampleNear(SND_Frame frame) { // audio_resample_nearest
 
 	return consumed;
 }
+// BlinkUI: linear resampler with dynamic rate control.
+// Games are locked to the panel refresh (~57.7Hz on RG28XX), so they make
+// sound slower than nominal; step tracks the real input rate and nudges
+// itself to keep the buffer about half full instead of underrunning.
+static double drc_pos = 0.0;
+static double drc_step = 1.0;      // input frames per output frame
+static double drc_rate_est = 0.0;  // measured input frames/sec
+static SND_Frame drc_prev = {0,0};
+static uint32_t drc_win_start = 0, drc_last_batch = 0;
+static int drc_win_frames = 0;
+#define DRC_MAX_SKEW 0.02  // max fill correction (2%)
+#define DRC_LIMIT    0.08  // never stray >8% from nominal
+static int SND_resampleDRC(SND_Frame frame) {
+	while (drc_pos < 1.0) {
+		if (snd.frame_in==snd.frame_filled) { drc_pos = 1.0; break; } // full, drop
+		SND_Frame out;
+		out.left  = drc_prev.left  + (int)((frame.left  - drc_prev.left ) * drc_pos);
+		out.right = drc_prev.right + (int)((frame.right - drc_prev.right) * drc_pos);
+		snd.buffer[snd.frame_in++] = out;
+		if (snd.frame_in >= snd.frame_count) snd.frame_in = 0;
+		drc_pos += drc_step;
+	}
+	drc_pos -= 1.0;
+	drc_prev = frame;
+	return 1;
+}
+static void SND_updateDRC(size_t frame_count) {
+	uint32_t now = SDL_GetTicks();
+	double nominal = (double)snd.sample_rate_in;
+	if (drc_rate_est<=0) drc_rate_est = nominal;
+	if (now - drc_last_batch > 100) { drc_win_start = now; drc_win_frames = 0; } // paused/menu
+	drc_last_batch = now;
+	drc_win_frames += frame_count;
+	if (now - drc_win_start >= 1000) {
+		double rate = drc_win_frames * 1000.0 / (now - drc_win_start);
+		if (rate > nominal*(1-DRC_LIMIT) && rate < nominal*(1+DRC_LIMIT))
+			drc_rate_est = drc_rate_est*0.7 + rate*0.3;
+		drc_win_start = now; drc_win_frames = 0;
+	}
+	int fill = snd.frame_in - snd.frame_out; if (fill<0) fill += snd.frame_count;
+	double target = snd.frame_count / 2.0;
+	double skew = (fill - target) / target; // -1..1
+	if (skew < -1) skew = -1; if (skew > 1) skew = 1;
+	drc_step = (drc_rate_est / snd.sample_rate_out) * (1.0 + DRC_MAX_SKEW * skew);
+}
 static void SND_selectResampler(void) { // plat_sound_select_resampler
-	if (snd.sample_rate_in==snd.sample_rate_out) {
-		snd.resample =  SND_resampleNone;
-	}
-	else {
-		snd.resample = SND_resampleNear;
-	}
+	drc_pos = 0.0; drc_rate_est = 0.0; drc_win_start = drc_last_batch = 0; drc_win_frames = 0;
+	drc_prev.left = drc_prev.right = 0;
+	drc_step = (double)snd.sample_rate_in / snd.sample_rate_out;
+	snd.resample = SND_resampleDRC;
 }
 size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_sound_write / plat_sound_write_resample
 	
 	// return frame_count; // TODO: tmp, silent
 	
 	if (snd.frame_count==0) return 0;
+	
+	SDL_LockAudio(); SND_updateDRC(frame_count); SDL_UnlockAudio();
+	pp_batches++;
+	uint32_t pp_now = SDL_GetTicks();
+	if (pp_now - pp_last_log >= 5000) {
+		int fill = snd.frame_in - snd.frame_out; if (fill<0) fill += snd.frame_count;
+		if (pp_last_log) LOG_info("BlinkUI audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f\n",
+			pp_batches*1000.0/(pp_now-pp_last_log), pp_callbacks*1000/(pp_now-pp_last_log),
+			pp_underruns, pp_empty, fill, snd.frame_count, drc_rate_est, drc_step);
+		pp_last_log = pp_now; pp_batches = 0; pp_callbacks = 0; pp_underruns = 0; pp_empty = 0;
+	}
 	
 	// LOG_info("%8i batching samples (%i frames)\n", ms(), frame_count);
 	

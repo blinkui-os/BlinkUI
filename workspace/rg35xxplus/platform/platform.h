@@ -136,7 +136,9 @@ extern int on_hdmi;
 #define SDCARD_PATH "/mnt/sdcard"
 #define MUTE_VOLUME_RAW 0
 #define HAS_NEON
+#ifndef SAMPLES
 #define SAMPLES 400 // fix for (most) fceumm underruns
+#endif
 
 ///////////////////////////////
 
