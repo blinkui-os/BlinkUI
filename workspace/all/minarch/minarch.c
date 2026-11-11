@@ -1915,6 +1915,8 @@ static bool set_rumble_state(unsigned port, enum retro_rumble_effect effect, uin
 	VIB_setStrength(strength);
 	return 1;
 }
+static int src_8888 = 0; // BlinkUI: core sends XRGB8888 frames, converted to RGB565 in video_refresh_callback
+static uint16_t* conv_buf = NULL; static size_t conv_buf_size = 0;
 static unsigned video_rotation = 0; // BlinkUI: libretro rotation, N x 90 degrees counter-clockwise
 static uint16_t* rot_buf = NULL;
 static size_t rot_buf_size = 0;
@@ -1959,11 +1961,11 @@ static bool environment_callback(unsigned cmd, void *data) { // copied from pico
 	case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: { /* 10 */
 		const enum retro_pixel_format *format = (enum retro_pixel_format *)data;
 
-		if (*format != RETRO_PIXEL_FORMAT_RGB565) { // TODO: pull from platform.h?
-			/* 565 is only supported format */
-			return false;
-			// downsample = 1; // TODO: not ready for primetime yet
-		}
+		// BlinkUI: accept XRGB8888 too and convert each frame to RGB565 (video_refresh_callback).
+		// mame2003_plus ignores a refusal and sends 32-bit frames anyway (stretched half picture, wrong colours).
+		if (*format == RETRO_PIXEL_FORMAT_XRGB8888) { src_8888 = 1; LOG_info("BlinkUI: XRGB8888 -> RGB565\n"); }
+		else if (*format == RETRO_PIXEL_FORMAT_RGB565) src_8888 = 0;
+		else return false;
 		break;
 	}
 	case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: { /* 11 */
@@ -2910,6 +2912,21 @@ static void video_refresh_callback_main(const void *data, unsigned width, unsign
 }
 static void video_refresh_callback(const void *data, unsigned width, unsigned height, size_t pitch) {
 	if (!data) return;
+	if (src_8888) { // BlinkUI: XRGB8888 -> tightly packed RGB565, before rotation/threading/scaling
+		size_t need = (size_t)width * height * sizeof(uint16_t);
+		if (need > conv_buf_size) { free(conv_buf); conv_buf = malloc(need); conv_buf_size = need; }
+		if (!conv_buf) return;
+		uint16_t* out = conv_buf;
+		for (unsigned y=0; y<height; y++) {
+			const uint32_t* in = (const uint32_t*)((const uint8_t*)data + y*pitch);
+			for (unsigned x=0; x<width; x++) {
+				uint32_t c = in[x];
+				*out++ = ((c >> 8) & 0xF800) | ((c >> 5) & 0x07E0) | ((c >> 3) & 0x001F);
+			}
+		}
+		data = conv_buf;
+		pitch = width * sizeof(uint16_t);
+	}
 	unsigned rot = (video_rotation + (screen_tate==1 ? 3 : screen_tate==2 ? 1 : 0)) & 3; // BlinkUI: core rotation + TATE
 	if (rot) { // BlinkUI: rotate RGB565 frame into rot_buf
 		size_t need = (size_t)width * height * sizeof(uint16_t);
