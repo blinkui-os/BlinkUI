@@ -1774,13 +1774,30 @@ static void input_poll_callback(void) {
 	
 	// if (buttons) LOG_info("buttons: %i\n", buttons);
 }
+// BlinkUI: PP_DPAD_ANALOG=1 (set in a pak's launch.sh) makes the d-pad also drive the left
+// analog stick, for light-gun games whose crosshair is moved by a stick (no sticks on RG28XX).
+static int dpad_analog = -1;
+static int16_t dpad_axis(unsigned neg, unsigned pos) {
+	int16_t v = 0;
+	if ((buttons >> neg) & 1) v -= 0x7fff;
+	if ((buttons >> pos) & 1) v += 0x7fff;
+	return v;
+}
 static int16_t input_state_callback(unsigned port, unsigned device, unsigned index, unsigned id) {
+	if (dpad_analog < 0) {
+		const char* e = getenv("PP_DPAD_ANALOG");
+		dpad_analog = (e && e[0] == '1');
+	}
 	if (port==0 && device==RETRO_DEVICE_JOYPAD && index==0) {
 		if (id == RETRO_DEVICE_ID_JOYPAD_MASK) return buttons;
 		return (buttons >> id) & 1;
 	}
 	else if (port==0 && device==RETRO_DEVICE_ANALOG) {
 		if (index==RETRO_DEVICE_INDEX_ANALOG_LEFT) {
+			if (dpad_analog && !pad.laxis.x && !pad.laxis.y) {
+				if (id==RETRO_DEVICE_ID_ANALOG_X) return dpad_axis(RETRO_DEVICE_ID_JOYPAD_LEFT, RETRO_DEVICE_ID_JOYPAD_RIGHT);
+				else if (id==RETRO_DEVICE_ID_ANALOG_Y) return dpad_axis(RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_ID_JOYPAD_DOWN);
+			}
 			if (id==RETRO_DEVICE_ID_ANALOG_X) return pad.laxis.x;
 			else if (id==RETRO_DEVICE_ID_ANALOG_Y) return pad.laxis.y;
 		}
