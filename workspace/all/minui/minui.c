@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <msettings.h>
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <dirent.h>
 #include <ctype.h>
 #include <unistd.h>
@@ -227,9 +228,13 @@ static char* mapGet(Hash* map, Array* dirs, char* path, int is_collection) {
 	snprintf(key, sizeof(key), "%i\t%s", d, filename);
 	return Hash_get(map, key);
 }
+// BlinkUI: Favourites (Y toggles the selected game; listed in the order added)
+#define FAVOURITES_PATH SHARED_USERDATA_PATH "/.minui/favourites.txt"
+#define FAUX_FAVOURITES_PATH SDCARD_PATH "/Favourites"
+
 static void Directory_index(Directory* self) {
 	int is_collection = prefixMatch(COLLECTIONS_PATH, self->path);
-	int skip_index = exactMatch(FAUX_RECENT_PATH, self->path) || is_collection; // not alphabetized
+	int skip_index = exactMatch(FAUX_RECENT_PATH, self->path) || exactMatch(FAUX_FAVOURITES_PATH, self->path) || is_collection; // not alphabetized
 	
 	// BlinkUI: a collated folder (e.g. "Arcade (MAME)" + "Arcade Extra (FBN)" shown as one) has
 	// entries from several folders. Read map.txt from EVERY folder an entry lives in and key the
@@ -304,7 +309,7 @@ static void Directory_index(Directory* self) {
 				self->entries = entries;
 			}
 			// BlinkUI: never re-sort Recently Played (keeps last-played order; names still mapped)
-			if (resort && !exactMatch(FAUX_RECENT_PATH, self->path)) EntryArray_sort(self->entries);
+			if (resort && !exactMatch(FAUX_RECENT_PATH, self->path) && !exactMatch(FAUX_FAVOURITES_PATH, self->path)) EntryArray_sort(self->entries);
 		}
 	}
 	
@@ -361,6 +366,7 @@ static void Directory_index(Directory* self) {
 
 static Array* getRoot(void);
 static Array* getRecents(void);
+static Array* getFavourites(void);
 static Array* getCollection(char* path);
 static Array* getDiscs(char* path);
 static Array* getEntries(char* path);
@@ -377,6 +383,9 @@ static Directory* Directory_new(char* path, int selected) {
 	}
 	else if (exactMatch(path, FAUX_RECENT_PATH)) {
 		self->entries = getRecents();
+	}
+	else if (exactMatch(path, FAUX_FAVOURITES_PATH)) {
+		self->entries = getFavourites();
 	}
 	else if (!exactMatch(path, COLLECTIONS_PATH) && prefixMatch(COLLECTIONS_PATH, path) && suffixMatch(".txt", path)) {
 		self->entries = getCollection(path);
@@ -508,6 +517,55 @@ static void addRecent(char* path, char* alias) {
 		}
 	}
 	saveRecents();
+}
+
+static Array* favourites; // RecentArray: path without SDCARD_PATH + display name
+static char fav_notice[16] = "";
+static unsigned long fav_notice_until = 0;
+static void loadFavourites(void) {
+	favourites = Array_new();
+	FILE* file = fopen(FAVOURITES_PATH, "r");
+	if (!file) return;
+	char line[512];
+	while (fgets(line,sizeof(line),file)!=NULL) {
+		normalizeNewline(line);
+		trimTrailingNewlines(line);
+		if (strlen(line)==0) continue;
+		char* alias = NULL;
+		char* tmp = strchr(line,'\t');
+		if (tmp) {
+			tmp[0] = '\0';
+			alias = tmp+1;
+		}
+		if (strlen(line)>200 || RecentArray_indexOf(favourites, line)!=-1) continue;
+		Array_push(favourites, Recent_new(line, alias));
+	}
+	fclose(file);
+}
+static void saveFavourites(void) {
+	FILE* file = fopen(FAVOURITES_PATH, "w");
+	if (!file) return;
+	for (int i=0; i<favourites->count; i++) {
+		Recent* fav = favourites->items[i];
+		fputs(fav->path, file);
+		if (fav->alias) {
+			fputs("\t", file);
+			fputs(fav->alias, file);
+		}
+		putc('\n', file);
+	}
+	fclose(file);
+}
+static int favouriteExists(Recent* fav) {
+	char sd_path[256];
+	snprintf(sd_path, sizeof(sd_path), "%s%s", SDCARD_PATH, fav->path);
+	return fav->available && exists(sd_path);
+}
+static int hasFavourites(void) {
+	for (int i=0; i<favourites->count; i++) {
+		if (favouriteExists(favourites->items[i])) return 1;
+	}
+	return 0;
 }
 
 static int hasEmu(char* emu_name) {
@@ -678,6 +736,7 @@ static Array* getRoot(void) {
 	Array* root = Array_new();
 	
 	if (hasRecents()) Array_push(root, Entry_new(FAUX_RECENT_PATH, ENTRY_DIR));
+	if (hasFavourites()) Array_push(root, Entry_new(FAUX_FAVOURITES_PATH, ENTRY_DIR));
 	
 	Array* entries = Array_new();
 	DIR* dh = opendir(ROMS_PATH);
@@ -802,6 +861,25 @@ static Array* getRecents(void) {
 		if (recent->alias) {
 			free(entry->name);
 			entry->name = strdup(recent->alias);
+		}
+		Array_push(entries, entry);
+	}
+	return entries;
+}
+static Array* getFavourites(void) {
+	Array* entries = Array_new();
+	for (int i=0; i<favourites->count; i++) {
+		Recent* fav = favourites->items[i];
+		if (!favouriteExists(fav)) continue;
+		char sd_path[256];
+		snprintf(sd_path, sizeof(sd_path), "%s%s", SDCARD_PATH, fav->path);
+		struct stat st;
+		int is_dir = stat(sd_path, &st)==0 && S_ISDIR(st.st_mode);
+		int type = suffixMatch(".pak", sd_path) ? ENTRY_PAK : (is_dir ? ENTRY_DIR : ENTRY_ROM);
+		Entry* entry = Entry_new(sd_path, type);
+		if (fav->alias) {
+			free(entry->name);
+			entry->name = strdup(fav->alias);
 		}
 		Array_push(entries, entry);
 	}
@@ -1224,7 +1302,7 @@ static void Entry_open(Entry* self) {
 	recent_alias = self->name;  // yiiikes
 	if (self->type==ENTRY_ROM) {
 		char *last = NULL;
-		if (prefixMatch(COLLECTIONS_PATH, top->path)) {
+		if (prefixMatch(COLLECTIONS_PATH, top->path) || exactMatch(FAUX_FAVOURITES_PATH, top->path)) {
 			char* tmp;
 			char filename[256];
 			
@@ -1294,7 +1372,7 @@ static void loadLast(void) { // call after loading root directory
 				Entry* entry = top->entries->items[i];
 			
 				// NOTE: strlen() is required for collated_path, '\0' wasn't reading as NULL for some reason
-				if (exactMatch(entry->path, path) || (strlen(collated_path) && prefixMatch(collated_path, entry->path)) || (prefixMatch(COLLECTIONS_PATH, full_path) && suffixMatch(filename, entry->path))) {
+				if (exactMatch(entry->path, path) || (strlen(collated_path) && prefixMatch(collated_path, entry->path)) || ((prefixMatch(COLLECTIONS_PATH, full_path) || prefixMatch(FAUX_FAVOURITES_PATH "/", full_path)) && suffixMatch(filename, entry->path))) {
 					top->selected = i;
 					if (i>=top->end) {
 						top->start = i;
@@ -1304,7 +1382,7 @@ static void loadLast(void) { // call after loading root directory
 							top->start = top->end - MAIN_ROW_COUNT;
 						}
 					}
-					if (last->count==0 && !exactMatch(entry->path, FAUX_RECENT_PATH) && !(!exactMatch(entry->path, COLLECTIONS_PATH) && prefixMatch(COLLECTIONS_PATH, entry->path))) break; // don't show contents of auto-launch dirs
+					if (last->count==0 && !exactMatch(entry->path, FAUX_RECENT_PATH) && !exactMatch(entry->path, FAUX_FAVOURITES_PATH) && !(!exactMatch(entry->path, COLLECTIONS_PATH) && prefixMatch(COLLECTIONS_PATH, entry->path))) break; // don't show contents of auto-launch dirs
 				
 					if (entry->type==ENTRY_DIR) {
 						openDirectory(entry->path, 0);
@@ -1321,15 +1399,94 @@ static void loadLast(void) { // call after loading root directory
 
 ///////////////////////////////////////
 
+// BlinkUI: rebuild a Directory's entries in place, keeping the selection where possible
+static void Directory_reload(Directory* self) {
+	char* sel_path = NULL;
+	if (self->entries->count>0) sel_path = strdup(((Entry*)self->entries->items[self->selected])->path);
+	int old_selected = self->selected;
+	if (exactMatch(self->path, SDCARD_PATH)) { // getRoot() reloads recents
+		RecentArray_free(recents);
+		recents = Array_new();
+	}
+	Directory* fresh = Directory_new(self->path, 0);
+	EntryArray_free(self->entries);
+	IntArray_free(self->alphas);
+	self->entries = fresh->entries;
+	self->alphas = fresh->alphas;
+	free(fresh->path);
+	free(fresh->name);
+	free(fresh);
+
+	int count = self->entries->count;
+	int selected = old_selected<count ? old_selected : count-1;
+	if (sel_path) {
+		for (int i=0; i<count; i++) {
+			if (exactMatch(((Entry*)self->entries->items[i])->path, sel_path)) {
+				selected = i;
+				break;
+			}
+		}
+		free(sel_path);
+	}
+	if (selected<0) selected = 0;
+	int rows = count<MAIN_ROW_COUNT ? count : MAIN_ROW_COUNT;
+	int start = self->start;
+	if (selected<start) start = selected;
+	if (selected>=start+rows) start = selected-rows+1;
+	if (start+rows>count) start = count-rows;
+	if (start<0) start = 0;
+	self->selected = selected;
+	self->start = start;
+	self->end = start+rows;
+}
+static int canFavourite(Entry* entry) {
+	if (!prefixMatch(ROMS_PATH "/", entry->path)) return 0;
+	if (entry->type==ENTRY_ROM) return 1;
+	if (entry->type==ENTRY_DIR) { // multi-disc game folder (auto-launches)
+		char cue_path[256];
+		if (hasCue(entry->path, cue_path)) return 1;
+		char* ext = strrchr(cue_path, '.');
+		if (ext) strcpy(ext, ".m3u");
+		return exists(cue_path);
+	}
+	return 0;
+}
+static void toggleFavourite(Entry* entry, unsigned long now) {
+	if (!canFavourite(entry)) return;
+	char* path = entry->path + strlen(SDCARD_PATH);
+	int had = hasFavourites();
+	int id = RecentArray_indexOf(favourites, path);
+	if (id==-1) {
+		Array_push(favourites, Recent_new(path, entry->name));
+		strcpy(fav_notice, "FAVOURITED");
+	}
+	else {
+		Recent_free(favourites->items[id]);
+		for (int i=id; i<favourites->count-1; i++) favourites->items[i] = favourites->items[i+1];
+		favourites->count -= 1;
+		strcpy(fav_notice, "UNFAVOURITED");
+	}
+	fav_notice_until = now + 1500;
+	saveFavourites();
+
+	if (exactMatch(top->path, FAUX_FAVOURITES_PATH)) {
+		Directory_reload(top);
+		if (top->entries->count==0) closeDirectory();
+	}
+	if (hasFavourites()!=had) Directory_reload(stack->items[0]);
+}
+
 static void Menu_init(void) {
 	stack = Array_new(); // array of open Directories
 	recents = Array_new();
+	loadFavourites();
 
 	openDirectory(SDCARD_PATH, 0);
 	loadLast(); // restore state when available
 }
 static void Menu_quit(void) {
 	RecentArray_free(recents);
+	RecentArray_free(favourites);
 	DirectoryArray_free(stack);
 }
 
@@ -1519,6 +1676,12 @@ int main (int argc, char *argv[]) {
 
 				if (total>0) readyResume(top->entries->items[top->selected]);
 			}
+			else if (total>0 && PAD_justPressed(BTN_Y)) {
+				toggleFavourite(top->entries->items[top->selected], now);
+				total = top->entries->count;
+				dirty = 1;
+				if (total>0) readyResume(top->entries->items[top->selected]);
+			}
 			else if (PAD_justPressed(BTN_B) && stack->count>1) {
 				closeDirectory();
 				total = top->entries->count;
@@ -1528,6 +1691,10 @@ int main (int argc, char *argv[]) {
 			}
 		}
 		
+		if (fav_notice_until && now>=fav_notice_until) {
+			fav_notice_until = 0;
+			dirty = 1;
+		}
 		if (dirty || ticker_dirty) {
 			int ticker_running = 0;
 			GFX_clear(screen);
@@ -1731,7 +1898,8 @@ int main (int argc, char *argv[]) {
 				}
 			
 				// buttons
-				if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
+				if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "Y",fav_notice,  NULL }, 0, screen, 0);
+				else if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
 				else if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME",  NULL }, 0, screen, 0);
 				else GFX_blitButtonGroup((char*[]){ 
 					BTN_SLEEP==BTN_POWER?"POWER":"MENU",
