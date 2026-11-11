@@ -211,39 +211,76 @@ static void getUniqueName(Entry* entry, char* out_name) {
 	strcpy(tmp, ")");
 }
 
+// BlinkUI: name lookup for Directory_index (one map.txt per source folder, see there)
+static char* mapGet(Hash* map, Array* dirs, char* path, int is_collection) {
+	char* filename = strrchr(path, '/')+1;
+	int d = 0;
+	if (!is_collection) {
+		char dir[256];
+		int n = filename - 1 - path;
+		if (n <= 0 || n >= (int)sizeof(dir)) return NULL;
+		memcpy(dir, path, n); dir[n] = '\0';
+		d = StringArray_indexOf(dirs, dir);
+		if (d < 0) return NULL;
+	}
+	char key[512];
+	snprintf(key, sizeof(key), "%i\t%s", d, filename);
+	return Hash_get(map, key);
+}
 static void Directory_index(Directory* self) {
 	int is_collection = prefixMatch(COLLECTIONS_PATH, self->path);
 	int skip_index = exactMatch(FAUX_RECENT_PATH, self->path) || is_collection; // not alphabetized
 	
+	// BlinkUI: a collated folder (e.g. "Arcade (MAME)" + "Arcade Extra (FBN)" shown as one) has
+	// entries from several folders. Read map.txt from EVERY folder an entry lives in and key the
+	// names by full path, so each folder keeps its own names (upstream read only self->path's).
 	Hash* map = NULL;
-	char map_path[256];
-	sprintf(map_path, "%s/map.txt", is_collection ? COLLECTIONS_PATH : self->path);
-	if (exists(map_path)) {
-		FILE* file = fopen(map_path, "r");
-		if (file) {
-			map = Hash_new();
+	Array* map_dirs = Array_new(); // folder of each map, key = "<index>\t<file>"
+	{
+		Array* dirs = map_dirs;
+		if (is_collection) Array_push(dirs, strdup(COLLECTIONS_PATH));
+		else {
+			for (int i=0; i<self->entries->count; i++) {
+				Entry* entry = self->entries->items[i];
+				char dir[256];
+				strncpy(dir, entry->path, sizeof(dir)-1); dir[sizeof(dir)-1] = '\0';
+				char* slash = strrchr(dir, '/');
+				if (!slash) continue;
+				*slash = '\0';
+				if (StringArray_indexOf(dirs, dir)==-1) Array_push(dirs, strdup(dir));
+			}
+		}
+		for (int d=0; d<dirs->count; d++) {
+			char* dir = dirs->items[d];
+			char map_path[256];
+			snprintf(map_path, sizeof(map_path), "%s/map.txt", dir);
+			if (!exists(map_path)) continue;
+			FILE* file = fopen(map_path, "r");
+			if (!file) continue;
+			if (!map) map = Hash_new();
 			char line[256];
 			while (fgets(line,256,file)!=NULL) {
 				normalizeNewline(line);
 				trimTrailingNewlines(line);
 				if (strlen(line)==0) continue; // skip empty lines
-
 				char* tmp = strchr(line,'\t');
 				if (tmp) {
 					tmp[0] = '\0';
-					char* key = line;
-					char* value = tmp+1;
-					Hash_set(map, key, value);
+					char key[512];
+					snprintf(key, sizeof(key), "%i\t%s", d, line);
+					Hash_set(map, key, tmp+1);
 				}
 			}
 			fclose(file);
-			
+		}
+	}
+	if (map) {
+		{
 			int resort = 0;
 			int filter = 0;
 			for (int i=0; i<self->entries->count; i++) {
 				Entry* entry = self->entries->items[i];
-				char* filename = strrchr(entry->path, '/')+1;
-				char* alias = Hash_get(map, filename);
+				char* alias = mapGet(map, map_dirs, entry->path, is_collection);
 				if (alias) {
 					free(entry->name);
 					entry->name = strdup(alias);
@@ -276,8 +313,7 @@ static void Directory_index(Directory* self) {
 	for (int i=0; i<self->entries->count; i++) {
 		Entry* entry = self->entries->items[i];
 		if (map) {
-			char* filename = strrchr(entry->path, '/')+1;
-			char* alias = Hash_get(map, filename);
+			char* alias = mapGet(map, map_dirs, entry->path, is_collection);
 			if (alias) {
 				free(entry->name);
 				entry->name = strdup(alias);
@@ -319,6 +355,7 @@ static void Directory_index(Directory* self) {
 	}
 	
 	if (map) Hash_free(map);
+	StringArray_free(map_dirs);
 }
 
 static Array* getRoot(void);
