@@ -47,6 +47,9 @@ enum {
 static int screen_scaling = SCALE_ASPECT;
 static int screen_sharpness = SHARPNESS_SOFT;
 static int screen_effect = EFFECT_NONE;
+static int screen_tate = 0; // BlinkUI: 0 off, 1 d-pad at bottom (device turned left), 2 d-pad at top (turned right)
+static double core_aspect_base = 0; // BlinkUI: aspect after the core's own rotation, before TATE
+static void applyTate(void);
 static int prevent_tearing = 1; // lenient
 static int show_debug = 0;
 static int max_ff_speed = 3; // 4x
@@ -637,6 +640,12 @@ static char* tearing_labels[] = {
 	"Strict",
 	NULL
 };
+static char* tate_labels[] = { // BlinkUI: play vertical games with the device on its side
+	"Off",
+	"D-pad bottom",
+	"D-pad top",
+	NULL
+};
 static char* max_ff_labels[] = {
 	"None",
 	"2x",
@@ -660,6 +669,7 @@ enum {
 	FE_OPT_THREAD,
 	FE_OPT_DEBUG,
 	FE_OPT_MAXFF,
+	FE_OPT_TATE,
 	FE_OPT_COUNT,
 };
 
@@ -918,6 +928,16 @@ static struct Config {
 				.values = max_ff_labels,
 				.labels = max_ff_labels,
 			},
+			[FE_OPT_TATE] = {
+				.key	= "minarch_tate",
+				.name	= "TATE Mode",
+				.desc	= "Turn the device on its side so\nvertical games fill the screen.\nThe d-pad follows. Save for this game.",
+				.default_value = 0,
+				.value = 0,
+				.count = 3,
+				.values = tate_labels,
+				.labels = tate_labels,
+			},
 			[FE_OPT_COUNT] = {NULL}
 		}
 	},
@@ -969,6 +989,11 @@ static void setOverclock(int i) {
 	}
 }
 static int toggle_thread = 0;
+static void applyTate(void) { // BlinkUI: TATE turns the picture 90 degrees, so the shape flips
+	if (core_aspect_base <= 0) return; // core not loaded yet, Core_load calls this again
+	core.aspect_ratio = screen_tate ? 1.0 / core_aspect_base : core_aspect_base;
+	renderer.dst_p = 0;
+}
 static void Config_syncFrontend(char* key, int value) {
 	int i = -1;
 	if (exactMatch(key,config.frontend.options[FE_OPT_SCALING].key)) {
@@ -979,6 +1004,11 @@ static void Config_syncFrontend(char* key, int value) {
 		
 		renderer.dst_p = 0;
 		i = FE_OPT_SCALING;
+	}
+	else if (exactMatch(key,config.frontend.options[FE_OPT_TATE].key)) {
+		screen_tate = value;
+		applyTate();
+		i = FE_OPT_TATE;
 	}
 	else if (exactMatch(key,config.frontend.options[FE_OPT_EFFECT].key)) {
 		screen_effect = value;
@@ -1772,6 +1802,17 @@ static void input_poll_callback(void) {
 		//  && !PWR_ignoreSettingInput(btn, show_setting)
 	}
 	
+	if (screen_tate) { // BlinkUI: device on its side, so turn the d-pad with it
+		uint32_t u = (buttons >> RETRO_DEVICE_ID_JOYPAD_UP) & 1;
+		uint32_t d = (buttons >> RETRO_DEVICE_ID_JOYPAD_DOWN) & 1;
+		uint32_t l = (buttons >> RETRO_DEVICE_ID_JOYPAD_LEFT) & 1;
+		uint32_t r = (buttons >> RETRO_DEVICE_ID_JOYPAD_RIGHT) & 1;
+		buttons &= ~((1 << RETRO_DEVICE_ID_JOYPAD_UP) | (1 << RETRO_DEVICE_ID_JOYPAD_DOWN) | (1 << RETRO_DEVICE_ID_JOYPAD_LEFT) | (1 << RETRO_DEVICE_ID_JOYPAD_RIGHT));
+		uint32_t nu, nd, nl, nr;
+		if (screen_tate==1) { nl = u; nu = r; nr = d; nd = l; } // d-pad at bottom
+		else                { nr = u; nd = r; nl = d; nu = l; } // d-pad at top
+		buttons |= (nu << RETRO_DEVICE_ID_JOYPAD_UP) | (nd << RETRO_DEVICE_ID_JOYPAD_DOWN) | (nl << RETRO_DEVICE_ID_JOYPAD_LEFT) | (nr << RETRO_DEVICE_ID_JOYPAD_RIGHT);
+	}
 	// if (buttons) LOG_info("buttons: %i\n", buttons);
 }
 // BlinkUI: PP_DPAD_ANALOG=1 (set in a pak's launch.sh) makes the d-pad also drive the left
@@ -2869,7 +2910,8 @@ static void video_refresh_callback_main(const void *data, unsigned width, unsign
 }
 static void video_refresh_callback(const void *data, unsigned width, unsigned height, size_t pitch) {
 	if (!data) return;
-	if (video_rotation) { // BlinkUI: rotate RGB565 frame into rot_buf
+	unsigned rot = (video_rotation + (screen_tate==1 ? 3 : screen_tate==2 ? 1 : 0)) & 3; // BlinkUI: core rotation + TATE
+	if (rot) { // BlinkUI: rotate RGB565 frame into rot_buf
 		size_t need = (size_t)width * height * sizeof(uint16_t);
 		if (need > rot_buf_size) { free(rot_buf); rot_buf = malloc(need); rot_buf_size = need; }
 		if (rot_buf) {
@@ -2878,7 +2920,7 @@ static void video_refresh_callback(const void *data, unsigned width, unsigned he
 				const uint16_t* src = (const uint16_t*)((const uint8_t*)data + y*pitch);
 				for (unsigned x=0; x<w; x++) {
 					uint16_t c = src[x];
-					switch (video_rotation) {
+					switch (rot) {
 						case 1: rot_buf[(w-1-x)*h + y] = c; break;         // 90 ccw
 						case 2: rot_buf[(h-1-y)*w + (w-1-x)] = c; break;   // 180
 						case 3: rot_buf[x*h + (h-1-y)] = c; break;         // 90 cw
@@ -2886,7 +2928,7 @@ static void video_refresh_callback(const void *data, unsigned width, unsigned he
 				}
 			}
 			data = rot_buf;
-			if (video_rotation != 2) { width = h; height = w; }
+			if (rot != 2) { width = h; height = w; }
 			pitch = width * sizeof(uint16_t);
 		}
 	}
@@ -3024,7 +3066,9 @@ void Core_load(void) {
 	double a = av_info.geometry.aspect_ratio;
 	if (a<=0) a = (double)av_info.geometry.base_width / av_info.geometry.base_height;
 	if ((video_rotation & 1) && a > 1.0) a = 1.0 / a; // BlinkUI: rotated 90/270 = tall picture; FBNeo reports the wide (unrotated) aspect, mame2003_plus already the tall one
+	core_aspect_base = a;
 	core.aspect_ratio = a;
+	applyTate();
 	
 	LOG_info("aspect_ratio: %f (%ix%i) fps: %f\n", a, av_info.geometry.base_width,av_info.geometry.base_height, core.fps);
 }
