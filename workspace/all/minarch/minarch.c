@@ -1874,14 +1874,19 @@ static bool set_rumble_state(unsigned port, enum retro_rumble_effect effect, uin
 	VIB_setStrength(strength);
 	return 1;
 }
+static unsigned video_rotation = 0; // BlinkUI: libretro rotation, N x 90 degrees counter-clockwise
+static uint16_t* rot_buf = NULL;
+static size_t rot_buf_size = 0;
 static bool environment_callback(unsigned cmd, void *data) { // copied from picoarch initially
 	// LOG_info("environment_callback: %i\n", cmd);
 	
 	switch(cmd) {
-	// case RETRO_ENVIRONMENT_SET_ROTATION: { /* 1 */
-	// 	LOG_info("RETRO_ENVIRONMENT_SET_ROTATION %i\n", *(int *)data); // core requests frontend to handle rotation
-	// 	break;
-	// }
+	case RETRO_ENVIRONMENT_SET_ROTATION: { /* 1 */
+		// BlinkUI: rotate in software (vertical arcade games in FBNeo), see video_refresh_callback
+		video_rotation = data ? (*(const unsigned *)data) & 3 : 0;
+		LOG_info("BlinkUI rotation: %i (x90 ccw)\n", video_rotation);
+		break;
+	}
 	case RETRO_ENVIRONMENT_GET_OVERSCAN: { /* 2 */
 		bool *out = (bool *)data;
 		if (out)
@@ -2864,6 +2869,27 @@ static void video_refresh_callback_main(const void *data, unsigned width, unsign
 }
 static void video_refresh_callback(const void *data, unsigned width, unsigned height, size_t pitch) {
 	if (!data) return;
+	if (video_rotation) { // BlinkUI: rotate RGB565 frame into rot_buf
+		size_t need = (size_t)width * height * sizeof(uint16_t);
+		if (need > rot_buf_size) { free(rot_buf); rot_buf = malloc(need); rot_buf_size = need; }
+		if (rot_buf) {
+			const unsigned w = width, h = height;
+			for (unsigned y=0; y<h; y++) {
+				const uint16_t* src = (const uint16_t*)((const uint8_t*)data + y*pitch);
+				for (unsigned x=0; x<w; x++) {
+					uint16_t c = src[x];
+					switch (video_rotation) {
+						case 1: rot_buf[(w-1-x)*h + y] = c; break;         // 90 ccw
+						case 2: rot_buf[(h-1-y)*w + (w-1-x)] = c; break;   // 180
+						case 3: rot_buf[x*h + (h-1-y)] = c; break;         // 90 cw
+					}
+				}
+			}
+			data = rot_buf;
+			if (video_rotation != 2) { width = h; height = w; }
+			pitch = width * sizeof(uint16_t);
+		}
+	}
 	
 	if (thread_video) {
 		pthread_mutex_lock(&core_mx);
@@ -2997,6 +3023,7 @@ void Core_load(void) {
 	core.sample_rate = av_info.timing.sample_rate;
 	double a = av_info.geometry.aspect_ratio;
 	if (a<=0) a = (double)av_info.geometry.base_width / av_info.geometry.base_height;
+	if (video_rotation & 1) a = 1.0 / a; // BlinkUI: rotated 90/270, so the picture is tall
 	core.aspect_ratio = a;
 	
 	LOG_info("aspect_ratio: %f (%ix%i) fps: %f\n", a, av_info.geometry.base_width,av_info.geometry.base_height, core.fps);
