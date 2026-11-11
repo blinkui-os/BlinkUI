@@ -3023,7 +3023,7 @@ void Core_load(void) {
 	core.sample_rate = av_info.timing.sample_rate;
 	double a = av_info.geometry.aspect_ratio;
 	if (a<=0) a = (double)av_info.geometry.base_width / av_info.geometry.base_height;
-	if (video_rotation & 1) a = 1.0 / a; // BlinkUI: rotated 90/270, so the picture is tall
+	if ((video_rotation & 1) && a > 1.0) a = 1.0 / a; // BlinkUI: rotated 90/270 = tall picture; FBNeo reports the wide (unrotated) aspect, mame2003_plus already the tall one
 	core.aspect_ratio = a;
 	
 	LOG_info("aspect_ratio: %f (%ix%i) fps: %f\n", a, av_info.geometry.base_width,av_info.geometry.base_height, core.fps);
