@@ -303,7 +303,8 @@ static void Directory_index(Directory* self) {
 				Array_free(self->entries); // not EntryArray_free because we've just moved the entries from the original to the filtered one!
 				self->entries = entries;
 			}
-			if (resort) EntryArray_sort(self->entries);
+			// BlinkUI: never re-sort Recently Played (keeps last-played order; names still mapped)
+			if (resort && !exactMatch(FAUX_RECENT_PATH, self->path)) EntryArray_sort(self->entries);
 		}
 	}
 	
