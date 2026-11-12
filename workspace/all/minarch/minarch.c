@@ -4860,7 +4860,22 @@ int main(int argc , char* argv[]) {
 		if (!thread_video) {
 			frame_shown = 0;
 			core.run();
-			if (!frame_shown && !fast_forward) GFX_sync(); // BlinkUI: no frame shown (core skipped it): still take a frame's time
+			{ // BlinkUI: no frame shown (core skipped it): still take one frame period, measured from the previous loop
+				static uint64_t pace_prev = 0, pace_log = 0; static int n_shown = 0, n_skip = 0, n_wait_us = 0;
+				uint64_t now = getMicroseconds();
+				uint64_t period = core.fps > 0 ? (uint64_t)(1000000.0 / core.fps) : 16667;
+				if (!frame_shown && !fast_forward && pace_prev && now - pace_prev < period) {
+					uint64_t w = period - (now - pace_prev);
+					usleep(w); n_wait_us += w; now = getMicroseconds();
+				}
+				if (frame_shown) n_shown++; else n_skip++;
+				pace_prev = now;
+				if (!pace_log) pace_log = now;
+				if (now - pace_log >= 5000000) {
+					LOG_info("BlinkUI pace: shown %i skipped %i waited %ims in 5s (period %ius)\n", n_shown, n_skip, n_wait_us/1000, (int)period);
+					pace_log = now; n_shown = n_skip = n_wait_us = 0;
+				}
+			}
 			limitFF();
 			trackFPS();
 		}
