@@ -1915,7 +1915,6 @@ static bool set_rumble_state(unsigned port, enum retro_rumble_effect effect, uin
 	VIB_setStrength(strength);
 	return 1;
 }
-static int frame_shown = 0; // BlinkUI: set when a frame was flipped this loop; else the main loop waits (frameskip pacing)
 static int src_8888 = 0; // BlinkUI: core sends XRGB8888 frames, converted to RGB565 in video_refresh_callback
 static uint16_t* conv_buf = NULL; static size_t conv_buf_size = 0;
 static unsigned video_rotation = 0; // BlinkUI: libretro rotation, N x 90 degrees counter-clockwise
@@ -2909,11 +2908,13 @@ static void video_refresh_callback_main(const void *data, unsigned width, unsign
 	GFX_blitRenderer(&renderer);
 	
 	if (!thread_video) GFX_flip(screen);
-	frame_shown = 1;
 	last_flip_time = SDL_GetTicks();
 }
 static void video_refresh_callback(const void *data, unsigned width, unsigned height, size_t pitch) {
-	if (!data) return; // BlinkUI: skipped/duped frame, paced in the main loop (frame_shown)
+	if (!data) { // BlinkUI: skipped/duped frame (e.g. FBNeo frameskip): still wait a frame, else the game runs fast
+		if (!thread_video) GFX_sync();
+		return;
+	}
 	if (src_8888) { // BlinkUI: XRGB8888 -> tightly packed RGB565, before rotation/threading/scaling
 		size_t need = (size_t)width * height * sizeof(uint16_t);
 		if (need > conv_buf_size) { free(conv_buf); conv_buf = malloc(need); conv_buf_size = need; }
@@ -4858,9 +4859,7 @@ int main(int argc , char* argv[]) {
 		GFX_startFrame();
 		
 		if (!thread_video) {
-			frame_shown = 0;
 			core.run();
-			if (!frame_shown && !fast_forward) GFX_sync(); // BlinkUI: no frame shown (core skipped it): still take a frame's time
 			limitFF();
 			trackFPS();
 		}
