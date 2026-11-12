@@ -2911,10 +2911,7 @@ static void video_refresh_callback_main(const void *data, unsigned width, unsign
 	last_flip_time = SDL_GetTicks();
 }
 static void video_refresh_callback(const void *data, unsigned width, unsigned height, size_t pitch) {
-	if (!data) { // BlinkUI: skipped/duped frame (e.g. FBNeo frameskip): still wait a frame, else the game runs fast
-		if (!thread_video) GFX_sync();
-		return;
-	}
+	if (!data) return;
 	if (src_8888) { // BlinkUI: XRGB8888 -> tightly packed RGB565, before rotation/threading/scaling
 		size_t need = (size_t)width * height * sizeof(uint16_t);
 		if (need > conv_buf_size) { free(conv_buf); conv_buf = malloc(need); conv_buf_size = need; }
