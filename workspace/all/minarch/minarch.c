@@ -48,7 +48,7 @@ static int screen_scaling = SCALE_ASPECT;
 static int screen_sharpness = SHARPNESS_SOFT;
 static int screen_effect = EFFECT_NONE;
 static int screen_tate = 0; // BlinkUI: 0 off, 1 d-pad at bottom (device turned left), 2 d-pad at top (turned right)
-static int tate_setting = 3; // BlinkUI: menu value; 3 = Auto (tall picture -> 1, else 0)
+static int tate_setting = 3; // BlinkUI: menu value; 3 = Auto (tall picture -> 2, else 0)
 static double core_aspect_base = 0; // BlinkUI: aspect after the core's own rotation, before TATE
 static void applyTate(void);
 static int prevent_tearing = 1; // lenient
@@ -645,7 +645,7 @@ static char* tate_labels[] = { // BlinkUI: play vertical games with the device o
 	"Off",
 	"D-pad bottom",
 	"D-pad top",
-	"Auto", // BlinkUI: d-pad bottom for tall (vertical) games only
+	"Auto", // BlinkUI: d-pad top for tall (vertical) games only
 	NULL
 };
 static char* max_ff_labels[] = {
@@ -993,7 +993,7 @@ static void setOverclock(int i) {
 static int toggle_thread = 0;
 static void applyTate(void) { // BlinkUI: TATE turns the picture 90 degrees, so the shape flips
 	if (core_aspect_base <= 0) return; // core not loaded yet, Core_load calls this again
-	screen_tate = tate_setting==3 ? (core_aspect_base < 1.0 ? 1 : 0) : tate_setting;
+	screen_tate = tate_setting==3 ? (core_aspect_base < 1.0 ? 2 : 0) : tate_setting; // Auto = d-pad top (user: right-handed, suits Miyoo + RG28XX)
 	core.aspect_ratio = screen_tate ? 1.0 / core_aspect_base : core_aspect_base;
 	renderer.dst_p = 0;
 }
