@@ -48,6 +48,7 @@ static int screen_scaling = SCALE_ASPECT;
 static int screen_sharpness = SHARPNESS_SOFT;
 static int screen_effect = EFFECT_NONE;
 static int screen_tate = 0; // BlinkUI: 0 off, 1 d-pad at bottom (device turned left), 2 d-pad at top (turned right)
+static int tate_setting = 0; // BlinkUI: menu value; 3 = Auto (tall picture -> 1, else 0)
 static double core_aspect_base = 0; // BlinkUI: aspect after the core's own rotation, before TATE
 static void applyTate(void);
 static int prevent_tearing = 1; // lenient
@@ -644,6 +645,7 @@ static char* tate_labels[] = { // BlinkUI: play vertical games with the device o
 	"Off",
 	"D-pad bottom",
 	"D-pad top",
+	"Auto", // BlinkUI: d-pad bottom for tall (vertical) games only
 	NULL
 };
 static char* max_ff_labels[] = {
@@ -931,10 +933,10 @@ static struct Config {
 			[FE_OPT_TATE] = {
 				.key	= "minarch_tate",
 				.name	= "TATE Mode",
-				.desc	= "Turn the device on its side so\nvertical games fill the screen.\nThe d-pad follows. Save for this game.",
+				.desc	= "Turn the device on its side for\nvertical games. Auto = vertical\ngames only. Save per game/console.",
 				.default_value = 0,
 				.value = 0,
-				.count = 3,
+				.count = 4,
 				.values = tate_labels,
 				.labels = tate_labels,
 			},
@@ -991,6 +993,7 @@ static void setOverclock(int i) {
 static int toggle_thread = 0;
 static void applyTate(void) { // BlinkUI: TATE turns the picture 90 degrees, so the shape flips
 	if (core_aspect_base <= 0) return; // core not loaded yet, Core_load calls this again
+	screen_tate = tate_setting==3 ? (core_aspect_base < 1.0 ? 1 : 0) : tate_setting;
 	core.aspect_ratio = screen_tate ? 1.0 / core_aspect_base : core_aspect_base;
 	renderer.dst_p = 0;
 }
@@ -1006,7 +1009,8 @@ static void Config_syncFrontend(char* key, int value) {
 		i = FE_OPT_SCALING;
 	}
 	else if (exactMatch(key,config.frontend.options[FE_OPT_TATE].key)) {
-		screen_tate = value;
+		tate_setting = value;
+		screen_tate = value==3 ? 0 : value; // Auto resolves in applyTate once the core's shape is known
 		applyTate();
 		i = FE_OPT_TATE;
 	}
