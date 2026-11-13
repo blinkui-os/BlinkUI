@@ -48,7 +48,7 @@ static int screen_scaling = SCALE_ASPECT;
 static int screen_sharpness = SHARPNESS_SOFT;
 static int screen_effect = EFFECT_NONE;
 static int screen_tate = 0; // BlinkUI: 0 off, 1 d-pad at bottom (device turned left), 2 d-pad at top (turned right)
-static int tate_setting = 0; // BlinkUI: menu value; 3 = Auto (tall picture -> 1, else 0)
+static int tate_setting = 3; // BlinkUI: menu value; 3 = Auto (tall picture -> 1, else 0)
 static double core_aspect_base = 0; // BlinkUI: aspect after the core's own rotation, before TATE
 static void applyTate(void);
 static int prevent_tearing = 1; // lenient
@@ -934,8 +934,8 @@ static struct Config {
 				.key	= "minarch_tate",
 				.name	= "TATE Mode",
 				.desc	= "Turn the device on its side for\nvertical games. Auto = vertical\ngames only. Save per game/console.",
-				.default_value = 0,
-				.value = 0,
+				.default_value = 3, // BlinkUI: Auto, only vertical games turn
+				.value = 3,
 				.count = 4,
 				.values = tate_labels,
 				.labels = tate_labels,
