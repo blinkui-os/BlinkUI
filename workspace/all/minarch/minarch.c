@@ -48,7 +48,7 @@ static int screen_scaling = SCALE_ASPECT;
 static int screen_sharpness = SHARPNESS_SOFT;
 static int screen_effect = EFFECT_NONE;
 static int screen_tate = 0; // BlinkUI: 0 off, 1 d-pad at bottom (device turned left), 2 d-pad at top (turned right)
-static int tate_setting = 3; // BlinkUI: menu value; 3 = Auto (tall picture -> 2, else 0)
+static int tate_setting = 3; // BlinkUI: menu value; 3/4 = Auto top/bottom (tall picture -> 2/1, else 0)
 static double core_aspect_base = 0; // BlinkUI: aspect after the core's own rotation, before TATE
 static void applyTate(void);
 static int prevent_tearing = 1; // lenient
@@ -645,7 +645,8 @@ static char* tate_labels[] = { // BlinkUI: play vertical games with the device o
 	"Off",
 	"D-pad bottom",
 	"D-pad top",
-	"Auto", // BlinkUI: d-pad top for tall (vertical) games only
+	"Auto - D-pad top", // BlinkUI: 3, only tall (vertical) games turn
+	"Auto - D-pad bottom", // BlinkUI: 4
 	NULL
 };
 static char* max_ff_labels[] = {
@@ -933,10 +934,10 @@ static struct Config {
 			[FE_OPT_TATE] = {
 				.key	= "minarch_tate",
 				.name	= "TATE Mode",
-				.desc	= "Turn the device on its side for\nvertical games. Auto = vertical\ngames only. Save per game/console.",
+				.desc	= "Turn the device on its side for\nvertical games. Auto = vertical\ngames only. Save per game/system.",
 				.default_value = 3, // BlinkUI: Auto, only vertical games turn
 				.value = 3,
-				.count = 4,
+				.count = 5,
 				.values = tate_labels,
 				.labels = tate_labels,
 			},
@@ -993,7 +994,8 @@ static void setOverclock(int i) {
 static int toggle_thread = 0;
 static void applyTate(void) { // BlinkUI: TATE turns the picture 90 degrees, so the shape flips
 	if (core_aspect_base <= 0) return; // core not loaded yet, Core_load calls this again
-	screen_tate = tate_setting==3 ? (core_aspect_base < 1.0 ? 2 : 0) : tate_setting; // Auto = d-pad top (user: right-handed, suits Miyoo + RG28XX)
+	int is_tall = core_aspect_base < 1.0;
+	screen_tate = tate_setting==3 ? (is_tall ? 2 : 0) : tate_setting==4 ? (is_tall ? 1 : 0) : tate_setting; // Auto top is the default (user: right-handed, suits Miyoo + RG28XX)
 	core.aspect_ratio = screen_tate ? 1.0 / core_aspect_base : core_aspect_base;
 	renderer.dst_p = 0;
 }
@@ -1010,7 +1012,7 @@ static void Config_syncFrontend(char* key, int value) {
 	}
 	else if (exactMatch(key,config.frontend.options[FE_OPT_TATE].key)) {
 		tate_setting = value;
-		screen_tate = value==3 ? 0 : value; // Auto resolves in applyTate once the core's shape is known
+		screen_tate = value>=3 ? 0 : value; // Auto resolves in applyTate once the core's shape is known
 		applyTate();
 		i = FE_OPT_TATE;
 	}
@@ -3592,7 +3594,7 @@ static MenuList OptionShortcuts_menu = {
 static char* getSaveDesc(void) {
 	switch (config.loaded) {
 		case CONFIG_NONE:		return "Using defaults."; break;
-		case CONFIG_CONSOLE:	return "Using console config."; break;
+		case CONFIG_CONSOLE:	return "Using system config."; break;
 		case CONFIG_GAME:		return "Using game config."; break;
 	}
 	return NULL;
@@ -3631,7 +3633,7 @@ static int OptionSaveChanges_onConfirm(MenuList* list, int i) {
 	switch (i) {
 		case 0: {
 			Config_write(CONFIG_WRITE_ALL);
-			message = "Saved for console.";
+			message = "Saved for system.";
 			break;
 		}
 		case 1: {
@@ -3641,7 +3643,7 @@ static int OptionSaveChanges_onConfirm(MenuList* list, int i) {
 		}
 		default: {
 			Config_restore();
-			if (config.loaded) message = "Restored console defaults.";
+			if (config.loaded) message = "Restored system defaults.";
 			else message = "Restored defaults.";
 			break;
 		}
@@ -3654,7 +3656,7 @@ static MenuList OptionSaveChanges_menu = {
 	.type = MENU_LIST,
 	.on_confirm = OptionSaveChanges_onConfirm,
 	.items = (MenuItem[]){
-		{"Save for console"},
+		{"Save for system"},
 		{"Save for game"},
 		{"Restore defaults"},
 		{NULL},
