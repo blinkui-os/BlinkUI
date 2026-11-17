@@ -244,6 +244,7 @@ static void Directory_index(Directory* self) {
 	{
 		Array* dirs = map_dirs;
 		if (is_collection) Array_push(dirs, strdup(COLLECTIONS_PATH));
+		else if (exactMatch(self->path, SDCARD_PATH)) {} // BlinkUI: home screen: getRoot() already applied Roms/map.txt; re-sorting here would move Recently Played/Favourites/Collections/Tools
 		else {
 			for (int i=0; i<self->entries->count; i++) {
 				Entry* entry = self->entries->items[i];
