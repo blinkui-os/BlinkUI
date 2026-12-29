@@ -888,6 +888,41 @@ void PLAT_flip(SDL_Surface* IGNORED, int ignored) {
 	vid.blit = NULL;
 }
 
+// BlinkUI: GLES ("hardware render") cores, see all/minarch/hwrender.c. The core draws straight into an SDL
+// texture (its context shares SDL's), and the frame goes on screen with SDL's own copy: no CPU readback.
+SDL_Texture* PLAT_hwTexture(int w, int h, unsigned* gl_id) {
+	SDL_Texture* t = SDL_CreateTexture(vid.renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, w, h);
+	if (!t) { LOG_info("PLAT_hwTexture: %s\n", SDL_GetError()); return NULL; }
+	SDL_SetTextureScaleMode(t, SDL_ScaleModeLinear);
+	void (*getIntegerv)(unsigned, int*) = SDL_GL_GetProcAddress("glGetIntegerv");
+	int id = 0;
+	if (getIntegerv && SDL_GL_BindTexture(t, NULL, NULL) == 0) {
+		getIntegerv(0x8069 /* GL_TEXTURE_BINDING_2D */, &id);
+		SDL_GL_UnbindTexture(t);
+	}
+	if (!id) { LOG_info("PLAT_hwTexture: no GL texture id\n"); SDL_DestroyTexture(t); return NULL; }
+	*gl_id = id;
+	return t;
+}
+void PLAT_hwFreeTexture(SDL_Texture* t) { if (t) SDL_DestroyTexture(t); }
+// frame = rows 0..h of the texture, GL bottom-up (flip_v), shown aspect-fit like the "Aspect" scaling
+void PLAT_hwFlip(SDL_Texture* t, int w, int h, double aspect, int flip_v) {
+	on_hdmi = GetHDMI();
+	if (aspect <= 0) aspect = (double)w / h;
+	int dh = device_height, dw = dh * aspect;
+	if (dw > device_width) { dw = device_width; dh = dw / aspect; }
+	SDL_Rect dst = { (device_width - dw) / 2, (device_height - dh) / 2, dw, dh };
+	SDL_Rect src = { 0, 0, w, h };
+	SDL_RendererFlip f = flip_v ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE;
+	SDL_RenderClear(vid.renderer);
+	if (rotate && !on_hdmi) {
+		int oy = (device_width - device_height) / 2, ox = -oy;
+		SDL_RenderCopyEx(vid.renderer, t, &src, &(SDL_Rect){ox + dst.x, oy + dst.y, dst.w, dst.h}, rotate * 90, NULL, f);
+	}
+	else SDL_RenderCopyEx(vid.renderer, t, &src, &dst, 0, NULL, f);
+	SDL_RenderPresent(vid.renderer);
+}
+
 int PLAT_supportsOverscan(void) { return is_cubexx; }
 
 ///////////////////////////////
@@ -989,6 +1024,10 @@ void PLAT_setRumble(int strength) {
 }
 
 int PLAT_pickSampleRate(int requested, int max) {
+	// BlinkUI: mainline H616 codec + odd core rates (32040 Hz N64/SNES) = the device pulls ~7% faster than the
+	// core makes samples (86 vs 80 callbacks/s), beyond the 2% rate control: open at 48 kHz and let our
+	// resampler convert instead
+	if (isMainline()) return 48000;
 	return MIN(requested, max);
 }
 

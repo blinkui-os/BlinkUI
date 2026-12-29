@@ -1187,6 +1187,19 @@ void SND_init(double sample_rate, double frame_rate) { // plat_sound_init
 	LOG_info("sample rate: %i (req) %i (rec) [samples %i]\n", snd.sample_rate_in, snd.sample_rate_out, SAMPLES);
 	snd.initialized = 1;
 }
+// BlinkUI: the core changed its audio rate mid-game (RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO; N64 games pick their
+// own, e.g. Mario Kart 64 ~22038 Hz). Keep the device open, just resample from the new input rate.
+void SND_setInputRate(double sample_rate, double frame_rate) {
+	if (!snd.initialized || sample_rate <= 0) return;
+	if ((int)sample_rate == snd.sample_rate_in && (frame_rate <= 0 || frame_rate == snd.frame_rate)) return;
+	SDL_LockAudio();
+	LOG_info("SND_setInputRate: %i -> %.2f Hz\n", snd.sample_rate_in, sample_rate);
+	snd.sample_rate_in = sample_rate;
+	if (frame_rate > 0) snd.frame_rate = frame_rate;
+	SND_selectResampler();
+	SND_resizeBuffer();
+	SDL_UnlockAudio();
+}
 void SND_quit(void) { // plat_sound_finish
 	if (!snd.initialized) return;
 	

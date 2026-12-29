@@ -25,6 +25,7 @@ static SDL_Surface* screen;
 static int quit = 0;
 static int show_menu = 0;
 static int simple_mode = 0;
+#include "hwrender.c" // BlinkUI: GLES hardware rendering (PaperPlaneOS)
 static int thread_video = 0;
 static int was_threaded = 0;
 static int should_run_core = 1; // used by threaded video
@@ -519,7 +520,8 @@ static void State_read(void) { // from picoarch
 		goto error;
 	}
 
-	if (!core.unserialize(state, state_size)) {
+	HW_begin(); int unser_ok = core.unserialize(state, state_size); HW_end();
+	if (!unser_ok) {
 		LOG_error("Error restoring save state: %s (%s)\n", filename, strerror(errno));
 		goto error;
 	}
@@ -552,7 +554,8 @@ static void State_write(void) { // from picoarch
 		goto error;
 	}
 
-	if (!core.serialize(state, state_size)) {
+	HW_begin(); int ser_ok = core.serialize(state, state_size); HW_end();
+	if (!ser_ok) {
 		LOG_error("Error creating save state: %s (%s)\n", filename, strerror(errno));
 		goto error;
 	}
@@ -1745,7 +1748,7 @@ static void input_poll_callback(void) {
 				switch (i) {
 					case SHORTCUT_SAVE_STATE: Menu_saveState(); break;
 					case SHORTCUT_LOAD_STATE: Menu_loadState(); break;
-					case SHORTCUT_RESET_GAME: core.reset(); break;
+					case SHORTCUT_RESET_GAME: HW_begin(); core.reset(); HW_end(); break;
 					case SHORTCUT_SAVE_QUIT:
 						Menu_saveState();
 						quit = 1;
@@ -1991,6 +1994,31 @@ static bool environment_callback(unsigned cmd, void *data) { // copied from pico
 	}
 
 	// TODO: this is called whether using variables or options
+	case RETRO_ENVIRONMENT_SET_HW_RENDER: { /* 14 */ // BlinkUI: GLES cores (PaperPlaneOS), see hwrender.c
+		return data ? HW_set((struct retro_hw_render_callback*)data) : false;
+	}
+	case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: { /* 56 */
+		if (!data || !HW_loadEGL() || !hw.GetCurrentDisplay()) return false;
+		*(unsigned*)data = RETRO_HW_CONTEXT_OPENGLES3;
+		return true;
+	}
+	case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO: { /* 32 */ // BlinkUI: new geometry and/or timing mid-game
+		if (!data) return false;
+		const struct retro_system_av_info* av = (const struct retro_system_av_info*)data;
+		if (hw.active) HW_resize(av->geometry.max_width, av->geometry.max_height);
+		if (av->timing.sample_rate > 0 && av->timing.sample_rate != core.sample_rate) {
+			core.sample_rate = av->timing.sample_rate;
+			if (av->timing.fps > 0) core.fps = av->timing.fps;
+			SND_setInputRate(core.sample_rate, core.fps); // no-op before SND_init (it uses core.sample_rate)
+		}
+		return true;
+	}
+	case RETRO_ENVIRONMENT_SET_GEOMETRY: { /* 37 */
+		if (!hw.active || !data) return false;
+		const struct retro_game_geometry* g = (const struct retro_game_geometry*)data;
+		HW_resize(g->max_width, g->max_height);
+		return true;
+	}
 	case RETRO_ENVIRONMENT_GET_VARIABLE: { /* 15 */
 		// puts("RETRO_ENVIRONMENT_GET_VARIABLE ");
 		struct retro_variable *var = (struct retro_variable *)data;
@@ -2916,9 +2944,28 @@ static void video_refresh_callback_main(const void *data, unsigned width, unsign
 	if (!thread_video) GFX_flip(screen);
 	last_flip_time = SDL_GetTicks();
 }
+static int hw_frame = 0; // BlinkUI: current frame came from HW_readFrame (already RGB565)
+static void video_refresh_main(const void *data, unsigned width, unsigned height, size_t pitch);
 static void video_refresh_callback(const void *data, unsigned width, unsigned height, size_t pitch) {
+	if (data == RETRO_HW_FRAME_BUFFER_VALID && hw.shared) { // BlinkUI: GLES core, zero-copy (hwrender.c)
+		HW_present(width, height, core.aspect_ratio);
+		return;
+	}
+	if (data == RETRO_HW_FRAME_BUFFER_VALID) { // BlinkUI: GLES core: read the frame back (hwrender.c, RGB565),
+		data = HW_readFrame(width, height, &width, &height, &pitch); // then show it with SDL's context current
+		if (!data) return;
+		int was = HW_suspend();
+		hw_frame = 1;
+		video_refresh_main(data, width, height, pitch);
+		hw_frame = 0;
+		HW_resume(was);
+		return;
+	}
+	video_refresh_main(data, width, height, pitch);
+}
+static void video_refresh_main(const void *data, unsigned width, unsigned height, size_t pitch) {
 	if (!data) return;
-	if (src_8888) { // BlinkUI: XRGB8888 -> tightly packed RGB565, before rotation/threading/scaling
+	if (!hw_frame && src_8888) { // BlinkUI: XRGB8888 -> tightly packed RGB565, before rotation/threading/scaling
 		size_t need = (size_t)width * height * sizeof(uint16_t);
 		if (need > conv_buf_size) { free(conv_buf); conv_buf = malloc(need); conv_buf_size = need; }
 		if (!conv_buf) return;
@@ -3074,7 +3121,7 @@ void Core_load(void) {
 	game_info.size = game.size;
 	LOG_info("game path: %s (%i)\n", game_info.path, game.size);
 	
-	core.load_game(&game_info);
+	core.load_game(&game_info); // BlinkUI: a GLES core calls SET_HW_RENDER in here
 	
 	SRAM_read();
 	RTC_read();
@@ -3082,6 +3129,7 @@ void Core_load(void) {
 	// NOTE: must be called after core.load_game!
 	struct retro_system_av_info av_info = {};
 	core.get_system_av_info(&av_info);
+	HW_contextReset(av_info.geometry.max_width, av_info.geometry.max_height); // BlinkUI: no-op for software cores
 	core.set_controller_port_device(0, RETRO_DEVICE_JOYPAD); // set a default, may update after loading configs
 
 	core.fps = av_info.timing.fps;
@@ -3096,7 +3144,7 @@ void Core_load(void) {
 	LOG_info("aspect_ratio: %f (%ix%i) fps: %f\n", a, av_info.geometry.base_width,av_info.geometry.base_height, core.fps);
 }
 void Core_reset(void) {
-	core.reset();
+	HW_begin(); core.reset(); HW_end();
 }
 void Core_unload(void) {
 	SND_quit();
@@ -3105,7 +3153,8 @@ void Core_quit(void) {
 	if (core.initialized) {
 		SRAM_write();
 		RTC_write();
-		core.unload_game();
+		HW_begin(); core.unload_game(); HW_end();
+		HW_destroy(); // BlinkUI: GLES cores: context_destroy + our context
 		core.deinit();
 		core.initialized = 0;
 	}
@@ -4333,6 +4382,11 @@ static char* getAlias(char* path, char* alias) {
 }
 
 static void Menu_loop(void) {
+	if (hw.shared && hw.last_w) { // BlinkUI: zero-copy GLES core: one (slow) CPU copy of the frame for the menu
+		unsigned w = hw.last_w, h = hw.last_h; size_t pitch = 0;
+		const void* d = HW_readFrame(w, h, &w, &h, &pitch);
+		if (d) { hw_frame = 1; video_refresh_main(d, w, h, pitch); hw_frame = 0; }
+	}
 	menu.bitmap = SDL_CreateRGBSurfaceFrom(renderer.src, renderer.true_w, renderer.true_h, FIXED_DEPTH, renderer.src_p, RGBA_MASK_565);
 	// LOG_info("Menu_loop:menu.bitmap %ix%i\n", menu.bitmap->w,menu.bitmap->h);
 	
@@ -4470,7 +4524,7 @@ static void Menu_loop(void) {
 				break;
 				case ITEM_OPTS: {
 					if (simple_mode) {
-						core.reset();
+						HW_begin(); core.reset(); HW_end();
 						status = STATUS_RESET;
 						show_menu = 0;
 					}
@@ -4660,7 +4714,9 @@ static void Menu_loop(void) {
 		}
 		GFX_setEffect(screen_effect);
 		GFX_clear(screen);
-		video_refresh_callback(renderer.src, renderer.true_w, renderer.true_h, renderer.src_p);
+		hw_frame = 1; // BlinkUI: renderer.src is already RGB565 (converted or read back), never convert again
+		video_refresh_main(renderer.src, renderer.true_w, renderer.true_h, renderer.src_p);
+		hw_frame = 0;
 		
 		setOverclock(overclock); // restore overclock value
 		if (rumble_strength) VIB_setStrength(rumble_strength);
@@ -4768,7 +4824,7 @@ static void* coreThread(void *arg) {
 		pthread_mutex_unlock(&core_mx);
 		
 		if (run) {
-			core.run();
+			HW_begin(); core.run(); HW_end();
 			limitFF();
 			trackFPS();
 		}
@@ -4862,7 +4918,7 @@ int main(int argc , char* argv[]) {
 		GFX_startFrame();
 		
 		if (!thread_video) {
-			core.run();
+			HW_begin(); core.run(); HW_end();
 			limitFF();
 			trackFPS();
 		}
