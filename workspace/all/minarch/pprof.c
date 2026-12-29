@@ -6,7 +6,7 @@
 #include <sys/time.h>
 #include <ucontext.h>
 typedef struct { const char *dli_fname; void *dli_fbase; const char *dli_sname; void *dli_saddr; } pp_Dl_info;
-extern int dladdr(const void*, pp_Dl_info*);
+extern int pp_dladdr(const void*, pp_Dl_info*) __asm__("dladdr");
 #define Dl_info pp_Dl_info
 #define PROF_N 8192
 static uintptr_t prof_pc[PROF_N]; static unsigned prof_cnt[PROF_N]; static volatile unsigned prof_total, prof_lost;
@@ -41,7 +41,7 @@ static void prof_stop(void) {
 	// per object totals
 	const char* names[64]; unsigned tot[64]; int no = 0;
 	for (int k = 0; k < n; k++) {
-		Dl_info di; const char* nm = dladdr((void*)prof_pc[idx[k]], &di) && di.dli_fname ? di.dli_fname : "[anon]";
+		Dl_info di; const char* nm = pp_dladdr((void*)prof_pc[idx[k]], &di) && di.dli_fname ? di.dli_fname : "[anon]";
 		const char* b = strrchr(nm, '/'); nm = b ? b + 1 : nm;
 		int j; for (j = 0; j < no; j++) if (!strcmp(names[j], nm)) break;
 		if (j == no && no < 64) { names[no] = nm; tot[no++] = 0; }
@@ -51,7 +51,7 @@ static void prof_stop(void) {
 	for (int j = 0; j < no; j++) fprintf(f, "obj %5.1f%% %s\n", 100.0 * tot[j] / prof_total, names[j]);
 	for (int k = 0; k < n && k < 80; k++) {
 		Dl_info di; uintptr_t pc = prof_pc[idx[k]];
-		int ok = dladdr((void*)pc, &di) && di.dli_fname;
+		int ok = pp_dladdr((void*)pc, &di) && di.dli_fname;
 		const char* b = ok ? strrchr(di.dli_fname, '/') : NULL;
 		fprintf(f, "%5.1f%% %s+0x%lx %s\n", 100.0 * prof_cnt[idx[k]] / prof_total, ok ? (b ? b + 1 : di.dli_fname) : "[anon]",
 			ok ? (unsigned long)(pc - (uintptr_t)di.dli_fbase) : (unsigned long)pc, ok && di.dli_sname ? di.dli_sname : "");
@@ -71,7 +71,7 @@ static void prof_stop(void) {}
 #include <signal.h>
 #include <ucontext.h>
 typedef struct { const char *dli_fname; void *dli_fbase; const char *dli_sname; void *dli_saddr; } pp_Dl_info2;
-extern int dladdr(const void*, pp_Dl_info2*);
+extern int pp_dladdr2(const void*, pp_Dl_info2*) __asm__("dladdr");
 static void crash_handler(int sig, siginfo_t* si, void* uc_) {
 	ucontext_t* uc = uc_;
 #if defined(__aarch64__)
@@ -81,7 +81,7 @@ static void crash_handler(int sig, siginfo_t* si, void* uc_) {
 #endif
 	uintptr_t a[2] = { pc, lr };
 	for (int i = 0; i < 2; i++) {
-		pp_Dl_info2 di; int ok = dladdr((void*)a[i], &di) && di.dli_fname;
+		pp_Dl_info2 di; int ok = pp_dladdr2((void*)a[i], &di) && di.dli_fname;
 		fprintf(stderr, "BlinkUI CRASH sig %d addr %p %s %p = %s+0x%lx %s\n", sig, si->si_addr, i ? "lr" : "pc", (void*)a[i],
 			ok ? di.dli_fname : "?", ok ? (unsigned long)(a[i] - (uintptr_t)di.dli_fbase) : 0UL, ok && di.dli_sname ? di.dli_sname : "");
 	}

@@ -2244,10 +2244,10 @@ static bool environment_callback(unsigned cmd, void *data) { // copied from pico
 	// 	puts("RETRO_ENVIRONMENT_GET_THROTTLE_STATE"); fflush(stdout);
 	// 	break;
 	// }
-	// case RETRO_ENVIRONMENT_GET_FASTFORWARDING: {
-	// 	puts("RETRO_ENVIRONMENT_GET_FASTFORWARDING"); fflush(stdout);
-	// 	break;
-	// };
+	case RETRO_ENVIRONMENT_GET_FASTFORWARDING: { // threaded Flycast only sends sound (= is paced) when told "not fast-forwarding"
+		if (data) *(bool*)data = fast_forward ? true : false;
+		break;
+	}
 	
 	default:
 		// LOG_debug("Unsupported environment cmd: %u\n", cmd);
