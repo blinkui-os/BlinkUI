@@ -135,7 +135,9 @@ extern int on_hdmi;
 
 #define SDCARD_PATH "/mnt/sdcard"
 #define MUTE_VOLUME_RAW 0
+#if defined(__arm__) // BlinkUI: the NEON scalers are arm32 asm; 64-bit (PaperPlane minarch64) uses the C ones
 #define HAS_NEON
+#endif
 #ifndef SAMPLES
 #define SAMPLES 400 // fix for (most) fceumm underruns
 #endif
