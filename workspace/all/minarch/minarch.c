@@ -4832,7 +4832,9 @@ static void* coreThread(void *arg) {
 	pthread_exit(NULL);
 }
 
+#include "pprof.c"
 int main(int argc , char* argv[]) {
+	prof_start();
 	LOG_info("MinArch\n");
 
 	setOverclock(overclock); // default to normal
@@ -4975,6 +4977,7 @@ int main(int argc , char* argv[]) {
 finish:
 
 	Game_close();
+	prof_stop(); // BlinkUI: before the core is unloaded (dladdr)
 	Core_unload();
 	
 	Core_quit();
