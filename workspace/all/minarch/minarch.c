@@ -1929,6 +1929,10 @@ static uint16_t* conv_buf = NULL; static size_t conv_buf_size = 0;
 static unsigned video_rotation = 0; // BlinkUI: libretro rotation, N x 90 degrees counter-clockwise
 static uint16_t* rot_buf = NULL;
 static size_t rot_buf_size = 0;
+// BlinkUI: RetroArch-only "clear all thread waits" callback. Threaded Flycast calls it unconditionally while
+// unloading (a NULL pointer = segfault before its NVRAM/EEPROM is saved). Nothing in minarch needs clearing:
+// SND_batchSamples gives up on a stalled buffer by itself (PP_AUDIO_GUARD).
+static bool clear_thread_waits(unsigned clear, void* data) { (void)clear; (void)data; return true; }
 static bool environment_callback(unsigned cmd, void *data) { // copied from picoarch initially
 	// LOG_info("environment_callback: %i\n", cmd);
 	
@@ -2244,6 +2248,10 @@ static bool environment_callback(unsigned cmd, void *data) { // copied from pico
 	// 	puts("RETRO_ENVIRONMENT_GET_THROTTLE_STATE"); fflush(stdout);
 	// 	break;
 	// }
+	case (3 | 0x800000): { // RETRO_ENVIRONMENT_GET_CLEAR_ALL_THREAD_WAITS_CB (RetroArch private block)
+		if (data) *(bool (**)(unsigned, void*))data = clear_thread_waits;
+		break;
+	}
 	case RETRO_ENVIRONMENT_GET_FASTFORWARDING: { // threaded Flycast only sends sound (= is paced) when told "not fast-forwarding"
 		if (data) *(bool*)data = fast_forward ? true : false;
 		break;
