@@ -4834,7 +4834,7 @@ static void* coreThread(void *arg) {
 
 #include "pprof.c"
 int main(int argc , char* argv[]) {
-	prof_start();
+	prof_start(); crash_start();
 	LOG_info("MinArch\n");
 
 	setOverclock(overclock); // default to normal

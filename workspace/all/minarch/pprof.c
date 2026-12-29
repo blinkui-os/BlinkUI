@@ -66,3 +66,31 @@ static void prof_stop(void) {
 static void prof_start(void) {}
 static void prof_stop(void) {}
 #endif
+// BlinkUI: crash note (PP_PROF=1): where a SIGSEGV/SIGILL/SIGBUS/SIGABRT happened, written to stderr (the pak's
+// log). A core that installs its own handler (Flycast fastmem) replaces this one for SIGSEGV.
+#include <signal.h>
+#include <ucontext.h>
+typedef struct { const char *dli_fname; void *dli_fbase; const char *dli_sname; void *dli_saddr; } pp_Dl_info2;
+extern int dladdr(const void*, pp_Dl_info2*);
+static void crash_handler(int sig, siginfo_t* si, void* uc_) {
+	ucontext_t* uc = uc_;
+#if defined(__aarch64__)
+	uintptr_t pc = uc->uc_mcontext.pc, lr = uc->uc_mcontext.regs[30];
+#else
+	uintptr_t pc = uc->uc_mcontext.arm_pc, lr = uc->uc_mcontext.arm_lr;
+#endif
+	uintptr_t a[2] = { pc, lr };
+	for (int i = 0; i < 2; i++) {
+		pp_Dl_info2 di; int ok = dladdr((void*)a[i], &di) && di.dli_fname;
+		fprintf(stderr, "BlinkUI CRASH sig %d addr %p %s %p = %s+0x%lx %s\n", sig, si->si_addr, i ? "lr" : "pc", (void*)a[i],
+			ok ? di.dli_fname : "?", ok ? (unsigned long)(a[i] - (uintptr_t)di.dli_fbase) : 0UL, ok && di.dli_sname ? di.dli_sname : "");
+	}
+	fflush(stderr);
+	signal(sig, SIG_DFL); raise(sig);
+}
+static void crash_start(void) {
+	char* e = getenv("PP_PROF"); if (!e || *e != '1') return;
+	struct sigaction sa = {0}; sa.sa_sigaction = crash_handler; sa.sa_flags = SA_SIGINFO;
+	int s[] = { SIGSEGV, SIGILL, SIGBUS, SIGABRT, SIGFPE };
+	for (int i = 0; i < 5; i++) sigaction(s[i], &sa, NULL);
+}
