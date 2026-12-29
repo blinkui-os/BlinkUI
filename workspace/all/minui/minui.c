@@ -1502,13 +1502,15 @@ int main (int argc, char *argv[]) {
 	
 	simple_mode = exists(SIMPLE_MODE_PATH);
 
-	LOG_info("MinUI\n");
+	LOG_uptime("MinUI main");
 	InitSettings();
+	LOG_uptime("settings");
 	
 	SDL_Surface* screen = GFX_init(MODE_MAIN);
 	// LOG_info("- graphics init: %lu\n", SDL_GetTicks() - main_begin);
 	
 	PAD_init();
+	LOG_uptime("input");
 	// LOG_info("- input init: %lu\n", SDL_GetTicks() - main_begin);
 	
 	PWR_init();
@@ -1518,6 +1520,7 @@ int main (int argc, char *argv[]) {
 	SDL_Surface* version = NULL;
 	
 	Menu_init();
+	LOG_uptime("menu init");
 	// LOG_info("- menu init: %lu\n", SDL_GetTicks() - main_begin);
 	
 	// now that (most of) the heavy lifting is done, take a load off
@@ -1923,6 +1926,7 @@ int main (int argc, char *argv[]) {
 			}
 
 			GFX_flip(screen);
+			static int first_flip = 1; if (first_flip) { first_flip = 0; LOG_uptime("first frame"); }
 			dirty = 0;
 			ticker_dirty = ticker_running;
 		}

@@ -20,6 +20,13 @@
 
 ///////////////////////////////
 
+void LOG_uptime(const char* what) { // BlinkUI: startup timing (seconds since kernel start)
+	char buf[32] = "?";
+	FILE* f = fopen("/proc/uptime", "r");
+	if (f) { if (!fgets(buf, sizeof(buf), f)) buf[0] = 0; fclose(f); }
+	char* sp = strchr(buf, ' '); if (sp) *sp = 0;
+	LOG_info("[up %s] %s\n", buf, what);
+}
 void LOG_note(int level, const char* fmt, ...) {
 	char buf[1024] = {0};
 	va_list args;
@@ -95,7 +102,9 @@ SDL_Surface* GFX_init(int mode) {
 	// tried adding to PWR_init() but that was no good (not sure why)
 	PLAT_initLid();
 	
+	LOG_uptime("GFX_init");
 	gfx.screen = PLAT_initVideo();
+	LOG_uptime("video ready");
 	gfx.vsync = VSYNC_STRICT;
 	gfx.mode = mode;
 	
@@ -150,6 +159,7 @@ SDL_Surface* GFX_init(int mode) {
 	sprintf(asset_path, RES_PATH "/assets@%ix.png", FIXED_SCALE);
 	if (!exists(asset_path)) LOG_info("missing assets, you're about to segfault dummy!\n");
 	gfx.assets = IMG_Load(asset_path);
+	LOG_uptime("assets loaded");
 	
 	TTF_Init();
 	font.large 	= TTF_OpenFont(FONT_PATH, SCALE1(FONT_LARGE));
@@ -157,6 +167,7 @@ SDL_Surface* GFX_init(int mode) {
 	font.small 	= TTF_OpenFont(FONT_PATH, SCALE1(FONT_SMALL));
 	font.tiny 	= TTF_OpenFont(FONT_PATH, SCALE1(FONT_TINY));
 	
+	LOG_uptime("fonts loaded");
 	TTF_SetFontStyle(font.large, TTF_STYLE_BOLD);
 	TTF_SetFontStyle(font.medium, TTF_STYLE_BOLD);
 	TTF_SetFontStyle(font.small, TTF_STYLE_BOLD);
