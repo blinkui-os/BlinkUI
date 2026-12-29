@@ -104,10 +104,43 @@ typedef enum GamepadType {
 	kGamepadTypeXbox,
 } GamepadType;
 
-#define INPUT_COUNT 3
+#define INPUT_COUNT 5
 static int inputs[INPUT_COUNT];
 
-#define kPadIndex 2
+#define kPadIndex 4
+
+// PaperPlaneOS (mainline kernel): different input layout, codes and sysfs paths.
+// Detected at runtime so the same build still runs on stock firmware.
+static int mainline = -1;
+static int isMainline(void) {
+	if (mainline<0) mainline = exists("/sys/class/power_supply/axp20x-usb");
+	return mainline;
+}
+static const char* padPath(void) { return isMainline() ? "/dev/input/event4" : "/dev/input/event3"; }
+static const char* padNamePath(void) { return isMainline() ? "/sys/class/input/event4/device/name" : "/sys/class/input/event3/device/name"; }
+// mainline gpio-keys-gamepad codes -> stock RAW_ codes
+static int remapMainline(int code) {
+	switch (code) {
+		case 544: return 103; // up
+		case 545: return 108; // down
+		case 546: return 105; // left
+		case 547: return 106; // right
+		case 305: return 304; // A
+		case 304: return 305; // B
+		case 307: return 307; // X
+		case 308: return 306; // Y
+		case 310: return 308; // L1
+		case 311: return 309; // R1
+		case 312: return 314; // L2
+		case 313: return 315; // R2
+		case 314: return 310; // select
+		case 315: return 311; // start
+		case 316: return 312; // menu
+	}
+	return code;
+}
+#define BATTERY_PATH (isMainline() ? "/sys/class/power_supply/battery/capacity" : "/sys/class/power_supply/axp2202-battery/capacity")
+#define USB_PATH (isMainline() ? "/sys/class/power_supply/axp20x-usb/online" : "/sys/class/power_supply/axp2202-usb/online")
 static GamepadType pad_type = kGamepadTypeUnknown;
 
 #define LID_PATH "/sys/class/power_supply/axp2202-battery/hallkey"
@@ -131,11 +164,11 @@ static void checkForGamepad(void) {
 	static uint32_t last_check = 0;
 	if (last_check==0 || now-last_check>2000) {
 		last_check = now;
-		int connected = exists("/dev/input/event3");
+		int connected = exists((char*)padPath());
 		if (inputs[kPadIndex]<0 && connected) {
 			LOG_info("Connecting gamepad: ");
 			char pad_name[256];
-			getFile("/sys/class/input/event3/device/name", pad_name, 256);
+			getFile((char*)padNamePath(), pad_name, 256);
 			if (containsString(pad_name,"Anbernic")) {
 				LOG_info("P01\n");
 				pad_type = kGamepadTypeRGP01;
@@ -149,7 +182,7 @@ static void checkForGamepad(void) {
 				pad_type = kGamepadTypeUnknown;
 			}
 			
-			inputs[kPadIndex] = open("/dev/input/event3", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+			inputs[kPadIndex] = open(padPath(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
 		}
 		else if (inputs[kPadIndex]>=0 && !connected) {
 			LOG_info("Gamepad disconnected\n");
@@ -163,18 +196,21 @@ static void checkForGamepad(void) {
 void PLAT_initInput(void) {
 	inputs[0] = open("/dev/input/event0", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
 	inputs[1] = open("/dev/input/event1", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+	inputs[2] = isMainline() ? open("/dev/input/event2", O_RDONLY | O_NONBLOCK | O_CLOEXEC) : -1;
+	inputs[3] = isMainline() ? open("/dev/input/event3", O_RDONLY | O_NONBLOCK | O_CLOEXEC) : -1;
 	inputs[kPadIndex] = -1; 
 	checkForGamepad();
 }
 void PLAT_quitInput(void) {
 	for (int i=0; i<INPUT_COUNT; i++) {
-		close(inputs[i]);
+		if (inputs[i]>=0) close(inputs[i]);
 	}
 }
 
 // from <linux/input.h> which has BTN_ constants that conflict with platform.h
-struct input_event {
-	struct timeval time;
+struct input_event { // 32-bit kernel layout (16 bytes), even when built with _TIME_BITS=64 (Debian/Ubuntu t64)
+	__u32 time_sec;
+	__u32 time_usec;
 	__u16 type;
 	__u16 code;
 	__s32 value;
@@ -214,6 +250,7 @@ void PLAT_pollInput(void) {
 			int type = event.type;
 			int code = event.code;
 			int value = event.value;
+			if (type==EV_KEY && i!=kPadIndex && isMainline()) code = remapMainline(code);
 			
 			// TODO: tmp, hardcoded, missing some buttons
 			if (type==EV_KEY) {
@@ -885,9 +922,9 @@ void PLAT_getBatteryStatus(int* is_charging, int* charge) {
 	// *charge = PWR_LOW_CHARGE;
 	// return;
 	
-	*is_charging = getInt("/sys/class/power_supply/axp2202-usb/online");
+	*is_charging = getInt(USB_PATH);
 
-	int i = getInt("/sys/class/power_supply/axp2202-battery/capacity");
+	int i = getInt(BATTERY_PATH);
 	// worry less about battery and more about the game you're playing
 	     if (i>80) *charge = 100;
 	else if (i>60) *charge =  80;
@@ -905,14 +942,14 @@ void PLAT_getBatteryStatus(int* is_charging, int* charge) {
 #define LED_PATH "/sys/class/power_supply/axp2202-battery/work_led"
 void PLAT_enableBacklight(int enable) {
 	if (enable) {
-		putInt(BLANK_PATH, FB_BLANK_UNBLANK); // wake
+		if (!isMainline()) putInt(BLANK_PATH, FB_BLANK_UNBLANK); // wake
 		SetBrightness(GetBrightness());
-		putInt(LED_PATH,0);
+		if (!isMainline()) putInt(LED_PATH,0);
 	}
 	else {
-		putInt(BLANK_PATH, FB_BLANK_POWERDOWN); // sleep
+		if (!isMainline()) putInt(BLANK_PATH, FB_BLANK_POWERDOWN); // sleep
 		SetRawBrightness(0);
-		putInt(LED_PATH,1);
+		if (!isMainline()) putInt(LED_PATH,1);
 	}
 }
 
@@ -922,7 +959,7 @@ void PLAT_powerOff(void) {
 
 	SetRawVolume(MUTE_VOLUME_RAW);
 	PLAT_enableBacklight(0);
-	system("echo 1 > /sys/class/power_supply/axp2202-battery/work_led");
+	if (!isMainline()) system("echo 1 > /sys/class/power_supply/axp2202-battery/work_led");
 	SND_quit();
 	VIB_quit();
 	PWR_quit();
@@ -946,6 +983,7 @@ void PLAT_setCPUSpeed(int speed) {
 
 #define RUMBLE_PATH "/sys/class/power_supply/axp2202-battery/moto"
 void PLAT_setRumble(int strength) {
+	if (isMainline()) return; // no rumble path known on mainline yet
 	if (GetHDMI()) return; // assume we're using a controller?
 	putInt(RUMBLE_PATH, strength?1:0);
 }

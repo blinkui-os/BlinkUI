@@ -70,7 +70,16 @@ int main (int argc, char *argv[]) {
 	InitSettings();
 	pthread_create(&hdmi_pt, NULL, &watchHDMI, NULL);
 	
-	input_fd = open("/dev/input/event1", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+	// PaperPlaneOS (mainline kernel): menu is on the gamepad (event2, code 316), volume keys on event3
+	int mainline = access("/sys/class/power_supply/axp20x-usb", F_OK)==0;
+	int code_menu = mainline ? 316 : CODE_MENU;
+	int keylog = getenv("PP_KEYLOG")!=NULL; // debug: log every key event to stdout
+	int pad_fd = -1;
+	if (mainline) {
+		input_fd = open("/dev/input/event3", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+		pad_fd = open("/dev/input/event2", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+	}
+	else input_fd = open("/dev/input/event1", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
 	
 	uint32_t input;
 	uint32_t val;
@@ -99,17 +108,18 @@ int main (int argc, char *argv[]) {
 		// TODO: check if if necessary
 		if (now-then>1000) ignore = 1; // ignore input that arrived during sleep
 		
-		while(read(input_fd, &ev, sizeof(ev))==sizeof(ev)) {
+		for (int f=0; f<2; f++) {
+		int fd = f ? pad_fd : input_fd;
+		if (fd<0) continue;
+		while(read(fd, &ev, sizeof(ev))==sizeof(ev)) {
 			if (ignore) continue;
 			val = ev.value;
 
 			if (( ev.type != EV_KEY ) || ( val > REPEAT )) continue;
+			if (keylog) { printf("key fd%i code=%i val=%i t=%lu.%06lu now=%u\n", f, ev.code, val, (unsigned long)ev.input_event_sec, (unsigned long)ev.input_event_usec, now); fflush(stdout); }
 			// printf("code: %i (%i)\n", ev.code, val); fflush(stdout);
+			if (ev.code==code_menu) { menu_pressed = val; continue; }
 			switch (ev.code) {
-				case CODE_MENU:
-					menu_pressed = val;
-				break;
-				break;
 				case CODE_PLUS:
 					up_pressed = up_just_pressed = val;
 					if (val) up_repeat_at = now + 300;
@@ -121,6 +131,7 @@ int main (int argc, char *argv[]) {
 				default:
 				break;
 			}
+		}
 		}
 		
 		if (ignore) {

@@ -1101,6 +1101,9 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 
 	int consumed = 0;
 	int consumed_frames = 0;
+#ifdef PP_AUDIO_GUARD
+	int stalled = 0; // ms waited with a full buffer in this call
+#endif
 	while (frame_count > 0) {
 		int tries = 0;
 		int amount = MIN(BATCH_SIZE, frame_count);
@@ -1111,6 +1114,13 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 			SDL_Delay(1);
 			SDL_LockAudio();
 		}
+#ifdef PP_AUDIO_GUARD
+		// PaperPlane build: if the audio device never drains, drop this batch instead of looping forever
+		if (snd.frame_in==snd.frame_filled) {
+			stalled += tries;
+			if (stalled>=100) { consumed += frame_count; break; }
+		}
+#endif
 		// if (tries) LOG_info("%8i waited %ims for buffer to get low...\n", ms(), tries);
 
 		while (amount && snd.frame_in != snd.frame_filled) {

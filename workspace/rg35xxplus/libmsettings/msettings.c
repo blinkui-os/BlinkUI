@@ -150,13 +150,62 @@ void SetVolume(int value) {
 	SaveSettings();
 }
 
+
+// PaperPlaneOS / mainline: set ALSA simple controls "DAC", "Line Out" (and "Master" if any) via a dlopened libasound
+static void MainlineVolume(int val) {
+	static void* h = NULL;
+	if (!h) h = dlopen("libasound.so.2", RTLD_NOW);
+	if (!h) return;
+	int (*mopen)(void**, int) = dlsym(h, "snd_mixer_open");
+	int (*attach)(void*, const char*) = dlsym(h, "snd_mixer_attach");
+	int (*reg)(void*, void*, void**) = dlsym(h, "snd_mixer_selem_register");
+	int (*load)(void*) = dlsym(h, "snd_mixer_load");
+	int (*mclose)(void*) = dlsym(h, "snd_mixer_close");
+	void* (*first)(void*) = dlsym(h, "snd_mixer_first_elem");
+	void* (*next)(void*) = dlsym(h, "snd_mixer_elem_next");
+	const char* (*name)(void*) = dlsym(h, "snd_mixer_selem_get_name");
+	int (*hasvol)(void*) = dlsym(h, "snd_mixer_selem_has_playback_volume");
+	int (*range)(void*, long*, long*) = dlsym(h, "snd_mixer_selem_get_playback_volume_range");
+	int (*setall)(void*, long) = dlsym(h, "snd_mixer_selem_set_playback_volume_all");
+	int (*hassw)(void*) = dlsym(h, "snd_mixer_selem_has_playback_switch");
+	int (*setsw)(void*, int) = dlsym(h, "snd_mixer_selem_set_playback_switch_all");
+	if (!mopen||!attach||!reg||!load||!mclose||!first||!next||!name||!hasvol||!range||!setall||!hassw||!setsw) return;
+	void* m = NULL;
+	if (mopen(&m, 0)<0) return;
+	if (attach(m, "default")<0 || reg(m, NULL, NULL)<0 || load(m)<0) { mclose(m); return; }
+	for (void* e=first(m); e; e=next(e)) {
+		// H616 codec (mainline): DAC -> Line Out -> speaker amp. DAC stays at max and on; the
+		// DMA only runs once "DAC Playback Switch" and "Line Out Playback Switch" are on.
+		const char* n = name(e);
+		if (!n) continue;
+		long lo=0, hi=0;
+		if (!strcmp(n,"DAC")) {
+			if (hassw(e)) setsw(e, 1);
+			if (hasvol(e)) { range(e, &lo, &hi); setall(e, hi); }
+		}
+		else if (!strcmp(n,"Line Out") || !strcmp(n,"Master")) {
+			if (hassw(e)) setsw(e, val>0);
+			if (hasvol(e)) { range(e, &lo, &hi); setall(e, lo + (hi-lo)*val/100); }
+		}
+	}
+	mclose(m);
+}
+
 #define DISP_LCD_SET_BRIGHTNESS  0x102
 void SetRawBrightness(int val) { // 0 - 255
 	if (settings->hdmi) return;
 	
 	printf("SetRawBrightness(%i)\n", val); fflush(stdout);
+	if (access("/dev/disp", F_OK)!=0) { // PaperPlaneOS / mainline: sysfs backlight
+		FILE* f = fopen("/sys/class/backlight/backlight/max_brightness", "r");
+		int max = 0; if (f) { if (fscanf(f, "%i", &max)!=1) max = 0; fclose(f); }
+		if (max<=0) max = 255;
+		f = fopen("/sys/class/backlight/backlight/brightness", "w");
+		if (f) { fprintf(f, "%i", (val*max+254)/255); fclose(f); }
+		return;
+	}
     int fd = open("/dev/disp", O_RDWR);
-	if (fd) {
+	if (fd>=0) {
 	    unsigned long param[4]={0,val,0,0};
 		ioctl(fd, DISP_LCD_SET_BRIGHTNESS, &param);
 		close(fd);
@@ -164,6 +213,7 @@ void SetRawBrightness(int val) { // 0 - 255
 }
 void SetRawVolume(int val) { // 0 - 100
 	printf("SetRawVolume(%i)\n", val); fflush(stdout);
+	if (access("/dev/disp", F_OK)!=0) { MainlineVolume(val); return; } // PaperPlaneOS: no amixer
 	char cmd[256];
 	sprintf(cmd, "amixer sset 'lineout volume' %i%% > /dev/null 2>&1", val);
 	// // puts(cmd); fflush(stdout);
