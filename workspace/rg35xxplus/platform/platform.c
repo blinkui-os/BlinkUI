@@ -209,8 +209,13 @@ void PLAT_quitInput(void) {
 
 // from <linux/input.h> which has BTN_ constants that conflict with platform.h
 struct input_event { // 32-bit kernel layout (16 bytes), even when built with _TIME_BITS=64 (Debian/Ubuntu t64)
+#if defined(__aarch64__) // BlinkUI: 64-bit build (PaperPlane minarch64) gets the native 24-byte layout
+	__u64 time_sec;
+	__u64 time_usec;
+#else
 	__u32 time_sec;
 	__u32 time_usec;
+#endif
 	__u16 type;
 	__u16 code;
 	__s32 value;
