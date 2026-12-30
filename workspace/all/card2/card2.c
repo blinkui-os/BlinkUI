@@ -25,7 +25,15 @@ static void sizeText(char* out, int len) {
 		(double)st.f_blocks*st.f_frsize/gb, (double)st.f_bavail*st.f_frsize/gb);
 }
 
-// mirror card 1's system folders; returns how many were added
+static SDL_Surface* screen;
+// a full-screen message right now (the work below runs between frames)
+static void show(char* msg) {
+	GFX_clear(screen);
+	GFX_blitMessage(font.large, msg, screen, NULL);
+	GFX_flip(screen);
+}
+
+// mirror card 1's system folders; returns how many were added. Shows progress as it goes.
 static int addFolders(void) {
 	int added = 0;
 	mkdir(ROMS2_PATH, 0755);
@@ -34,18 +42,26 @@ static int addFolders(void) {
 	if (!dh) return 0;
 	struct dirent* dp;
 	char path[MAX_PATH];
+	char msg[128];
+	int seen = 0;
 	while ((dp = readdir(dh))!=NULL) {
 		if (dp->d_name[0]=='.' || dp->d_type!=DT_DIR) continue;
 		snprintf(path, sizeof(path), "%s/%s", ROMS2_PATH, dp->d_name);
 		if (mkdir(path, 0755)==0) added += 1;
+		seen += 1;
+		if (seen%4==1) {
+			snprintf(msg, sizeof(msg), "Setting up card 2...\n\nChecked %i systems, %i folders added", seen, added);
+			show(msg);
+		}
 	}
 	closedir(dh);
+	show("Setting up card 2...\n\nSaving to the card");
 	return added;
 }
 
 int main(int argc, char* argv[]) {
 	PWR_setCPUSpeed(CPU_SPEED_MENU);
-	SDL_Surface* screen = GFX_init(MODE_MAIN);
+	screen = GFX_init(MODE_MAIN);
 	PAD_init();
 	PWR_init();
 	InitSettings();
@@ -70,6 +86,7 @@ int main(int argc, char* argv[]) {
 		PAD_poll();
 		if (PAD_justPressed(BTN_B)) quit = 1;
 		else if (can_act && PAD_justPressed(BTN_A)) {
+			show(unmarked ? "Setting up card 2...\n\nPreparing the card" : "Checking card 2...");
 			int ok = 1;
 			if (unmarked) ok = system("mount -o remount,rw '" CARD2_PATH "'")==0;
 			if (ok && unmarked) {
@@ -82,10 +99,11 @@ int main(int argc, char* argv[]) {
 				sync();
 				putFile(CARD2_STATE_PATH, "ready");
 				sizeText(size, sizeof(size));
-				snprintf(msg, sizeof(msg), "Card 2 is ready.\n%s\n%i system folder%s added.\n\nGames in card 2's Roms folders\nshow up with card 1's.", size, added, added==1?"":"s");
+				if (added) snprintf(msg, sizeof(msg), "DONE: card 2 is ready\n\n%i system folder%s added\n%s\n\nGames in card 2's Roms folders\nshow up with card 1's.", added, added==1?"":"s", size);
+				else snprintf(msg, sizeof(msg), "DONE: card 2 is ready\n\nAll system folders were already there\n%s", size);
 				ready = 1; unmarked = 0;
 			}
-			else snprintf(msg, sizeof(msg), "Could not write to card 2.\n\nIs it locked or read-only?");
+			else snprintf(msg, sizeof(msg), "FAILED: could not write to card 2\n\nIs it locked or read-only?\nNothing on it was changed.");
 			can_act = 0;
 			dirty = 1;
 		}
