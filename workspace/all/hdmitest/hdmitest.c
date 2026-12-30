@@ -63,6 +63,7 @@ int main(int argc, char* argv[]) {
 	InitSettings();
 
 	char status[32], enabled[32], mode[32], cards[128], dmode[48], audio[96];
+	putFile(DRM "status", "detect");   // port is forced off on the kernel line: check the real cable
 	readLine(DRM "status", status, sizeof(status));
 	readLine(DRM "enabled", enabled, sizeof(enabled));
 	readLine(DRM "modes", mode, sizeof(mode));   // first line = the TV's preferred mode

@@ -1980,6 +1980,9 @@ int main (int argc, char *argv[]) {
 			if (now-hdmi_checked_at>=1000) {
 				hdmi_checked_at = now;
 				char st[16] = "";
+				// PaperPlane boots with video=HDMI-A-1:d (port forced off, always "disconnected"):
+				// writing "detect" makes the kernel check the real cable, as pp-menu does
+				putFile("/sys/class/drm/card0-HDMI-A-1/status", "detect");
 				getFile("/sys/class/drm/card0-HDMI-A-1/status", st, sizeof(st));
 				int plugged = prefixMatch("connected", st);
 				if (st[0] && exists("/tmp/pp_hdmi") && plugged!=getInt("/tmp/pp_hdmi")) {
