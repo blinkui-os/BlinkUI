@@ -1513,9 +1513,30 @@ static struct {
 	SDL_Surface* art;
 } info;
 static SDL_Surface* info_screen;
+static TTF_Font* info_font_title; // own sizes, a bit smaller than the list (user 2026-12-30)
+static TTF_Font* info_font_meta;
+static TTF_Font* info_font_about;
+#define INFO_ABOUT_MAX 64
+static struct { // description: pre-rendered lines, scrolled inside a box when they don't fit
+	SDL_Surface* lines[INFO_ABOUT_MAX];
+	int count, lh, w;
+	SDL_Rect box;
+	float scroll;
+	int shown; // scroll position last drawn
+	int phase; // 0 rest at top, 1 scrolling, 2 rest at bottom
+	unsigned long phase_at, last_at;
+	int manual; // d-pad used: no auto scroll until reopened
+} about;
+#define INFO_SCROLL_REST 2500 // ms at top and bottom
+#define INFO_SCROLL_SPEED 24.0f // px per second
+static void GameInfo_freeAbout(void) {
+	for (int i=0; i<about.count; i++) SDL_FreeSurface(about.lines[i]);
+	memset(&about, 0, sizeof(about));
+}
 static void GameInfo_free(void) {
 	if (info.art) SDL_FreeSurface(info.art);
 	info.art = NULL;
+	GameInfo_freeAbout();
 }
 static void GameInfo_value(char* line, const char* key, char* dst, int size) {
 	int n = strlen(key);
@@ -1580,7 +1601,7 @@ static int GameInfo_width(TTF_Font* f, const char* s) {
 	return w;
 }
 // word-wraps str into width w, at most max_lines (the last one ends in "..." if cut); returns the y below it
-static int GameInfo_blitWrapped(TTF_Font* f, const char* str, SDL_Color c, int x, int y, int w, int max_lines) {
+static int GameInfo_blitWrapped(TTF_Font* f, const char* str, SDL_Color c, int x, int y, int w, int max_lines, SDL_Surface** out, int* out_count) {
 	int lh = TTF_FontLineSkip(f);
 	const char* p = str;
 	char line[1100];
@@ -1609,7 +1630,7 @@ static int GameInfo_blitWrapped(TTF_Font* f, const char* str, SDL_Color c, int x
 		}
 		int more = p[fit]!='\0';
 		memcpy(line, p, fit); line[fit] = '\0';
-		if (more && lines==max_lines-1) { // last line: drop words until "..." fits
+		if (more && lines==max_lines-1 && !out) { // last line: drop words until "..." fits
 			strcat(line, "...");
 			while (GameInfo_width(f, line)>w) {
 				line[strlen(line)-3] = '\0';
@@ -1618,14 +1639,20 @@ static int GameInfo_blitWrapped(TTF_Font* f, const char* str, SDL_Color c, int x
 				strcpy(sp, "...");
 			}
 		}
-		GameInfo_blitLine(f, line, c, x, y);
+		if (out) out[(*out_count)++] = TTF_RenderUTF8_Blended(f, line[0] ? line : " ", c);
+		else GameInfo_blitLine(f, line, c, x, y);
 		y += lh;
 		p += fit;
 	}
 	return y;
 }
-static void GameInfo_draw(SDL_Surface* dst) {
+static void GameInfo_draw(SDL_Surface* dst, unsigned long now) {
 	info_screen = dst;
+	if (!info_font_title) {
+		info_font_title = TTF_OpenFont(FONT_PATH, SCALE1(13));
+		info_font_meta = TTF_OpenFont(FONT_PATH, SCALE1(10));
+		info_font_about = TTF_OpenFont(FONT_PATH, SCALE1(9));
+	}
 	int pad = SCALE1(PADDING);
 	int x = pad;
 	if (info.art) {
@@ -1637,28 +1664,65 @@ static void GameInfo_draw(SDL_Surface* dst) {
 	int w = info_screen->w - x - pad;
 	int bottom = info_screen->h - SCALE1(PADDING + PILL_SIZE + PADDING); // stay above the hint bar
 	int y = pad;
-	y = GameInfo_blitWrapped(font.large, info.title, COLOR_WHITE, x, y, w, 3);
+	y = GameInfo_blitWrapped(info_font_title, info.title, COLOR_WHITE, x, y, w, 3, NULL, NULL);
 	y += SCALE1(4);
 	if (!info.has_txt) {
-		GameInfo_blitLine(font.small, "No info yet", COLOR_DARK_TEXT, x, y);
+		GameInfo_blitLine(info_font_meta, "No info yet", COLOR_DARK_TEXT, x, y);
 		return;
 	}
 	char tmp[300];
 	tmp[0] = '\0';
 	if (info.year[0] && info.maker[0]) snprintf(tmp, sizeof(tmp), "%s  %s", info.year, info.maker);
 	else snprintf(tmp, sizeof(tmp), "%s%s", info.year, info.maker);
-	if (tmp[0]) y = GameInfo_blitWrapped(font.small, tmp, COLOR_DARK_TEXT, x, y, w, 2);
-	if (info.genre[0]) y = GameInfo_blitWrapped(font.small, info.genre, COLOR_DARK_TEXT, x, y, w, 2);
+	if (tmp[0]) y = GameInfo_blitWrapped(info_font_meta, tmp, COLOR_DARK_TEXT, x, y, w, 2, NULL, NULL);
+	if (info.genre[0]) y = GameInfo_blitWrapped(info_font_meta, info.genre, COLOR_DARK_TEXT, x, y, w, 2, NULL, NULL);
 	if (info.players[0]) {
 		snprintf(tmp, sizeof(tmp), "%s %s", info.players, strcmp(info.players, "1")==0 ? "player" : "players");
-		y = GameInfo_blitWrapped(font.small, tmp, COLOR_DARK_TEXT, x, y, w, 1);
+		y = GameInfo_blitWrapped(info_font_meta, tmp, COLOR_DARK_TEXT, x, y, w, 1, NULL, NULL);
 	}
-	if (info.about[0]) {
-		y += SCALE1(6);
-		int lh = TTF_FontLineSkip(font.tiny);
-		int max_lines = (bottom - y) / lh;
-		if (max_lines>0) GameInfo_blitWrapped(font.tiny, info.about, COLOR_WHITE, x, y, w, max_lines);
+	if (!info.about[0]) return;
+	y += SCALE1(6);
+	if (bottom-y<=0) return;
+	if (!about.count) { // first draw after opening: render every line once
+		about.lh = TTF_FontLineSkip(info_font_about);
+		GameInfo_blitWrapped(info_font_about, info.about, COLOR_WHITE, 0, 0, w, INFO_ABOUT_MAX, about.lines, &about.count);
+		about.box = (SDL_Rect){x, y, w, ((bottom-y)/about.lh)*about.lh}; // whole lines when not scrolled
+		about.phase_at = about.last_at = now;
 	}
+	int top = (int)about.scroll;
+	about.shown = top;
+	SDL_SetClipRect(info_screen, &about.box);
+	for (int i=0; i<about.count; i++) {
+		int ly = about.box.y + i*about.lh - top;
+		if (ly+about.lh<about.box.y || ly>about.box.y+about.box.h) continue;
+		if (about.lines[i]) SDL_BlitSurface(about.lines[i], NULL, info_screen, &(SDL_Rect){x, ly});
+	}
+	SDL_SetClipRect(info_screen, NULL);
+}
+// d-pad + auto scroll of the description; returns 1 when it needs drawing again
+static int GameInfo_update(unsigned long now) {
+	int max = about.count*about.lh - about.box.h;
+	if (!about.count || max<=0) return 0;
+	unsigned long dt = now - about.last_at;
+	about.last_at = now;
+	if (PAD_justRepeated(BTN_UP) || PAD_justRepeated(BTN_DOWN)) {
+		about.manual = 1;
+		about.scroll += PAD_justRepeated(BTN_DOWN) ? about.lh : -about.lh;
+		about.scroll = (int)(about.scroll/about.lh)*about.lh; // snap to a line
+	}
+	else if (!about.manual) {
+		if (about.phase==0 && now-about.phase_at>=INFO_SCROLL_REST) about.phase = 1;
+		else if (about.phase==1) {
+			about.scroll += INFO_SCROLL_SPEED * dt / 1000.0f;
+			if (about.scroll>=max) { about.scroll = max; about.phase = 2; about.phase_at = now; }
+		}
+		else if (about.phase==2 && now-about.phase_at>=INFO_SCROLL_REST) {
+			about.scroll = 0; about.phase = 0; about.phase_at = now;
+		}
+	}
+	if (about.scroll<0) about.scroll = 0;
+	if (about.scroll>max) about.scroll = max;
+	return (int)about.scroll!=about.shown;
 }
 #endif
 
@@ -1756,6 +1820,7 @@ int main (int argc, char *argv[]) {
 				GameInfo_free();
 				dirty = 1;
 			}
+			else if (GameInfo_update(now)) dirty = 1;
 		}
 		else
 #endif
@@ -1973,7 +2038,7 @@ int main (int argc, char *argv[]) {
 			
 #ifdef PP_INFO_SCREEN
 			if (show_info) { // BlinkUI: no battery/wifi group here, the title uses the full width
-				GameInfo_draw(screen);
+				GameInfo_draw(screen, now);
 				if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
 				else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP",  NULL }, 0, screen, 0);
 				GFX_blitButtonGroup((char*[]){ "B","BACK",  NULL }, 0, screen, 1);
