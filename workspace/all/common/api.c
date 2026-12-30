@@ -1776,7 +1776,18 @@ static void PWR_waitForWake(void) {
 		if (fd>=0) {
 			int ok = write(fd, "mem", 3)==3;
 			close(fd);
-			if (ok) { PAD_reset(); return; }
+			if (ok) {
+				// the power press that woke us is still down (or its release is queued): wait for it to be
+				// let go and swallow it, else PWR_update sees that release as a new sleep press and the
+				// screen flashes on and straight off again (device test 2026-12-30)
+				uint32_t woke = SDL_GetTicks();
+				do {
+					SDL_Delay(30);
+					PAD_poll();
+				} while ((PAD_isPressed(BTN_POWER) || SDL_GetTicks()-woke<300) && SDL_GetTicks()-woke<3000);
+				PAD_reset();
+				return;
+			}
 		}
 	}
 #endif
