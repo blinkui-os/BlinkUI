@@ -72,6 +72,7 @@ static void prof_stop(void) {}
 // log). A core that installs its own handler (Flycast fastmem) replaces this one for SIGSEGV.
 #include <signal.h>
 #include <ucontext.h>
+#include <execinfo.h>
 typedef struct { const char *dli_fname; void *dli_fbase; const char *dli_sname; void *dli_saddr; } pp_Dl_info2;
 extern int pp_dladdr2(const void*, pp_Dl_info2*) __asm__("dladdr");
 static void crash_handler(int sig, siginfo_t* si, void* uc_) {

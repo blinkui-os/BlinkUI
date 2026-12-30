@@ -43,6 +43,9 @@ static int shm_size = sizeof(Settings);
 
 #define JACK_STATE_PATH "/sys/module/snd_soc_sunxi_component_jack/parameters/jack_state" // TODO: doesn't change, always 0
 #define HDMI_STATE_PATH "/sys/class/switch/hdmi/cable.0/state"
+// BlinkUI: on PaperPlane start.sh writes /tmp/pp_hdmi (1 = this program was started on the TV)
+#define PP_HDMI_PATH "/tmp/pp_hdmi"
+#define getHDMIState() (access(PP_HDMI_PATH, F_OK)==0 ? getInt(PP_HDMI_PATH) : getInt(HDMI_STATE_PATH))
 
 int getInt(char* path) {
 	int i = 0;
@@ -87,7 +90,7 @@ void InitSettings(void) {
 	}
 	
 	int jack = getInt(JACK_STATE_PATH);
-	int hdmi = getInt(HDMI_STATE_PATH);
+	int hdmi = getHDMIState();
 	printf("brightness: %i (hdmi: %i)\nspeaker: %i (jack: %i)\n", settings->brightness, hdmi, settings->speaker, jack); fflush(stdout);
 	
 	// both of these set volume

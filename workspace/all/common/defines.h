@@ -11,6 +11,11 @@
 #define MAX_PATH 512
 
 #define ROMS_PATH SDCARD_PATH "/Roms"
+// BlinkUI: second SD card (PaperPlane RG28XX), mounted inside the first so paths keep the SDCARD_PATH prefix.
+// Its Roms folders merge with card 1's by name; saves/userdata stay on card 1. Harmless where it never exists.
+#define CARD2_PATH SDCARD_PATH "/.card2"
+#define ROMS2_PATH CARD2_PATH "/Roms"
+#define CARD2_STATE_PATH "/tmp/card2" // start.sh: "ready", "unmarked" or absent
 #define ROOT_SYSTEM_PATH SDCARD_PATH "/.system/"
 #define SYSTEM_PATH SDCARD_PATH "/.system/" PLATFORM
 #define RES_PATH SDCARD_PATH "/.system/res"

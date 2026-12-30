@@ -422,6 +422,9 @@ int PLAT_shouldWake(void) {
 
 // based on rgb30 + tg5040 + m17
 #define HDMI_STATE_PATH "/sys/class/switch/hdmi/cable.0/state" // TODO: can detect but doesn't update automatically
+// BlinkUI: on PaperPlane start.sh writes /tmp/pp_hdmi (1 = this program was started on the TV)
+#define PP_HDMI_PATH "/tmp/pp_hdmi"
+#define getHDMIState() (access(PP_HDMI_PATH, F_OK)==0 ? getInt(PP_HDMI_PATH) : getInt(HDMI_STATE_PATH))
 #define BLANK_PATH "/sys/class/graphics/fb0/blank"
 
 static struct VID_Context {
@@ -490,7 +493,7 @@ SDL_Surface* PLAT_initVideo(void) {
 	int w = FIXED_WIDTH;
 	int h = FIXED_HEIGHT;
 	int p = FIXED_PITCH;
-	if (getInt(HDMI_STATE_PATH)) { // can't use getHDMI() from settings because it hasn't be initialized yet
+	if (getHDMIState()) { // can't use getHDMI() from settings because it hasn't be initialized yet
 		w = HDMI_WIDTH;
 		h = HDMI_HEIGHT;
 		p = HDMI_PITCH;

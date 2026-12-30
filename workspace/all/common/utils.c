@@ -71,9 +71,16 @@ void getDisplayName(const char* in_name, char* out_name) {
     while(tmp>out_name && isspace((unsigned char)*tmp)) tmp--;
     tmp[1] = '\0';
 }
+int isRomsPath(const char* path) {
+	return prefixMatch(ROMS_PATH "/", (char*)path) || prefixMatch(ROMS2_PATH "/", (char*)path);
+}
+void canonRomsPath(const char* in, char* out) {
+	if (prefixMatch(ROMS2_PATH, (char*)in)) snprintf(out, MAX_PATH, "%s%s", ROMS_PATH, in + strlen(ROMS2_PATH));
+	else if (out!=in) snprintf(out, MAX_PATH, "%s", in);
+}
 void getEmuName(const char* in_name, char* out_name) { // NOTE: both char arrays need to be MAX_PATH length!
 	char* tmp;
-	strcpy(out_name, in_name);
+	canonRomsPath(in_name, out_name); // BlinkUI: card 2 games use card 1's folder name
 	tmp = out_name;
 	
 	// printf("--------\n  in_name: %s\n",in_name); fflush(stdout);

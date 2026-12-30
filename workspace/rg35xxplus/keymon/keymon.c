@@ -36,6 +36,9 @@ static struct input_event ev;
 
 static pthread_t hdmi_pt;
 #define HDMI_STATE_PATH "/sys/class/extcon/hdmi/cable.0/state"
+// BlinkUI: on PaperPlane start.sh writes /tmp/pp_hdmi (1 = this program was started on the TV)
+#define PP_HDMI_PATH "/tmp/pp_hdmi"
+#define getHDMIState() (access(PP_HDMI_PATH, F_OK)==0 ? getInt(PP_HDMI_PATH) : getInt(HDMI_STATE_PATH))
 
 int getInt(char* path) {
 	int i = 0;
@@ -50,13 +53,13 @@ int getInt(char* path) {
 static void* watchHDMI(void *arg) {
 	int has_hdmi,had_hdmi;
 	
-	has_hdmi = had_hdmi = getInt(HDMI_STATE_PATH);
+	has_hdmi = had_hdmi = getHDMIState();
 	SetHDMI(has_hdmi);
 	
 	while(1) {
 		sleep(1);
 		
-		has_hdmi = getInt(HDMI_STATE_PATH);
+		has_hdmi = getHDMIState();
 		if (had_hdmi!=has_hdmi) {
 			had_hdmi = has_hdmi;
 			SetHDMI(has_hdmi);

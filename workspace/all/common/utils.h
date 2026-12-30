@@ -11,6 +11,8 @@ int hide(char* file_name);
 
 void getDisplayName(const char* in_name, char* out_name);
 void getEmuName(const char* in_name, char* out_name);
+int isRomsPath(const char* path); // BlinkUI: under Roms on card 1 or card 2
+void canonRomsPath(const char* in, char* out); // BlinkUI: card 2 Roms path -> the same path on card 1 (MAX_PATH)
 void getEmuPath(char* emu_name, char* pak_path);
 
 void normalizeNewline(char* line);

@@ -523,6 +523,7 @@ static void addRecent(char* path, char* alias) {
 static Array* favourites; // RecentArray: path without SDCARD_PATH + display name
 static char fav_notice[16] = "";
 static unsigned long fav_notice_until = 0;
+static unsigned long card2_notice_until = 0; // BlinkUI: "card 2 not set up" hint, first 5 s on the home screen
 static void loadFavourites(void) {
 	favourites = Array_new();
 	FILE* file = fopen(FAVOURITES_PATH, "r");
@@ -719,16 +720,18 @@ static int hasRoms(char* dir_name) {
 	if (!hasEmu(emu_name)) return has;
 	
 	// check for at least one non-hidden file (we're going to assume it's a rom)
-	sprintf(rom_path, "%s/%s/", ROMS_PATH, dir_name);
-	DIR *dh = opendir(rom_path);
-	if (dh!=NULL) {
-		struct dirent *dp;
-		while((dp = readdir(dh)) != NULL) {
-			if (hide(dp->d_name)) continue;
-			has = 1;
-			break;
+	for (int card=0; card<2 && !has; card++) { // BlinkUI: card 1, then card 2
+		sprintf(rom_path, "%s/%s/", card ? ROMS2_PATH : ROMS_PATH, dir_name);
+		DIR *dh = opendir(rom_path);
+		if (dh!=NULL) {
+			struct dirent *dp;
+			while((dp = readdir(dh)) != NULL) {
+				if (hide(dp->d_name)) continue;
+				has = 1;
+				break;
+			}
+			closedir(dh);
 		}
-		closedir(dh);
 	}
 	// if (!has) printf("No roms for %s!\n", dir_name);
 	return has;
@@ -741,20 +744,27 @@ static Array* getRoot(void) {
 	
 	Array* entries = Array_new();
 	DIR* dh = opendir(ROMS_PATH);
-	if (dh!=NULL) {
+	DIR* dh2 = opendir(ROMS2_PATH); // BlinkUI: card 2
+	if (dh!=NULL || dh2!=NULL) {
 		struct dirent *dp;
 		char* tmp;
 		char full_path[256];
 		sprintf(full_path, "%s/", ROMS_PATH);
 		tmp = full_path + strlen(full_path);
 		Array* emus = Array_new();
-		while((dp = readdir(dh)) != NULL) {
-			if (hide(dp->d_name)) continue;
-			if (hasRoms(dp->d_name)) {
-				strcpy(tmp, dp->d_name);
-				Array_push(emus, Entry_new(full_path, ENTRY_DIR));
+		for (int card=0; card<2; card++) {
+			DIR* d = card ? dh2 : dh;
+			if (!d) continue;
+			while((dp = readdir(d)) != NULL) {
+				if (hide(dp->d_name)) continue;
+				if (card && dp->d_type!=DT_DIR) continue;
+				if (hasRoms(dp->d_name)) {
+					strcpy(tmp, dp->d_name);
+					Array_push(emus, Entry_new(full_path, ENTRY_DIR));
+				}
 			}
 		}
+		if (dh2) closedir(dh2);
 		EntryArray_sort(emus);
 		Entry* prev_entry = NULL;
 		for (int i=0; i<emus->count; i++) {
@@ -769,7 +779,7 @@ static Array* getRoot(void) {
 			prev_entry = entry;
 		}
 		Array_free(emus); // just free the array part, entries now owns emus entries
-		closedir(dh);
+		if (dh) closedir(dh);
 	}
 	
 	// copied/modded from Directory_index
@@ -1020,33 +1030,36 @@ static int isConsoleDir(char* path) {
 	tmp = strrchr(parent_dir, '/');
 	tmp[0] = '\0';
 	
-	return exactMatch(parent_dir, ROMS_PATH);
+	return exactMatch(parent_dir, ROMS_PATH) || exactMatch(parent_dir, ROMS2_PATH);
 }
 
 static Array* getEntries(char* path){
 	Array* entries = Array_new();
 
 	if (isConsoleDir(path)) { // top-level console folder, might collate
-		char collated_path[256];
-		strcpy(collated_path, path);
+		char collated_path[MAX_PATH];
+		canonRomsPath(path, collated_path); // BlinkUI: compare in card 1 form
 		char* tmp = strrchr(collated_path, '(');
 		// 1 because we want to keep the opening parenthesis to avoid collating "Game Boy Color" and "Game Boy Advance" into "Game Boy"
 		// but conditional so we can continue to support a bare tag name as a folder name
 		if (tmp) tmp[1] = '\0'; 
 		
-		DIR *dh = opendir(ROMS_PATH);
-		if (dh!=NULL) {
+		for (int card=0; card<2; card++) { // BlinkUI: card 1, then card 2 (same folder names merge)
+			char* roms = card ? ROMS2_PATH : ROMS_PATH;
+			DIR *dh = opendir(roms);
+			if (dh==NULL) continue;
 			struct dirent *dp;
 			char full_path[256];
-			sprintf(full_path, "%s/", ROMS_PATH);
+			char canon_path[MAX_PATH];
+			sprintf(full_path, "%s/", roms);
 			tmp = full_path + strlen(full_path);
 			// while loop so we can collate paths, see above
 			while((dp = readdir(dh)) != NULL) {
 				if (hide(dp->d_name)) continue;
 				if (dp->d_type!=DT_DIR) continue;
 				strcpy(tmp, dp->d_name);
-			
-				if (!prefixMatch(collated_path, full_path)) continue;
+				canonRomsPath(full_path, canon_path);
+				if (!prefixMatch(collated_path, canon_path)) continue;
 				addEntries(entries, full_path);
 			}
 			closedir(dh);
@@ -1109,7 +1122,7 @@ static void readyResumePath(char* rom_path, int type) {
 	char path[256];
 	strcpy(path, rom_path);
 	
-	if (!prefixMatch(ROMS_PATH, path)) return;
+	if (!isRomsPath(path)) return;
 	
 	char auto_path[256];
 	if (type==ENTRY_DIR) {
@@ -1183,7 +1196,7 @@ static int autoResume(void) {
 static void openPak(char* path) {
 	// NOTE: escapeSingleQuotes() modifies the passed string 
 	// so we need to save the path before we call that
-	if (prefixMatch(ROMS_PATH, path)) {
+	if (isRomsPath(path)) {
 		addRecent(path, NULL);
 	}
 	saveLast(path);
@@ -1339,8 +1352,11 @@ static void saveLast(char* path) {
 static void loadLast(void) { // call after loading root directory
 	if (!exists(LAST_PATH)) return;
 
-	char last_path[256];
+	char last_path[MAX_PATH];
 	getFile(LAST_PATH, last_path, 256);
+	char last_real[256]; // BlinkUI: as saved (may be on card 2); the walk below uses card 1 form
+	strcpy(last_real, last_path);
+	canonRomsPath(last_real, last_path);
 	
 	char full_path[256];
 	strcpy(full_path, last_path);
@@ -1371,9 +1387,11 @@ static void loadLast(void) { // call after loading root directory
 			
 			for (int i=0; i<top->entries->count; i++) {
 				Entry* entry = top->entries->items[i];
+				char entry_canon[MAX_PATH];
+				canonRomsPath(entry->path, entry_canon); // BlinkUI: card 2 games match their card 1 form
 			
 				// NOTE: strlen() is required for collated_path, '\0' wasn't reading as NULL for some reason
-				if (exactMatch(entry->path, path) || (strlen(collated_path) && prefixMatch(collated_path, entry->path)) || ((prefixMatch(COLLECTIONS_PATH, full_path) || prefixMatch(FAUX_FAVOURITES_PATH "/", full_path)) && suffixMatch(filename, entry->path))) {
+				if (exactMatch(entry_canon, path) || (strlen(collated_path) && prefixMatch(collated_path, entry->path)) || ((prefixMatch(COLLECTIONS_PATH, full_path) || prefixMatch(FAUX_FAVOURITES_PATH "/", full_path)) && suffixMatch(filename, entry->path))) {
 					top->selected = i;
 					if (i>=top->end) {
 						top->start = i;
@@ -1441,7 +1459,7 @@ static void Directory_reload(Directory* self) {
 	self->end = start+rows;
 }
 static int canFavourite(Entry* entry) {
-	if (!prefixMatch(ROMS_PATH "/", entry->path)) return 0;
+	if (!isRomsPath(entry->path)) return 0;
 	if (entry->type==ENTRY_ROM) return 1;
 	if (entry->type==ENTRY_DIR) { // multi-disc game folder (auto-launches)
 		char cue_path[256];
@@ -1541,6 +1559,11 @@ int main (int argc, char *argv[]) {
 	int was_online = PLAT_isOnline();
 	
 	// LOG_info("- loop start: %lu\n", SDL_GetTicks() - main_begin);
+	{ // BlinkUI: start.sh found a second card without our marker
+		char state[16] = "";
+		if (exists(CARD2_STATE_PATH)) getFile(CARD2_STATE_PATH, state, sizeof(state));
+		if (prefixMatch("unmarked", state)) card2_notice_until = SDL_GetTicks() + 5000;
+	}
 	while (!quit) {
 		GFX_startFrame();
 		unsigned long now = SDL_GetTicks();
@@ -1697,6 +1720,26 @@ int main (int argc, char *argv[]) {
 		
 		if (fav_notice_until && now>=fav_notice_until) {
 			fav_notice_until = 0;
+			dirty = 1;
+		}
+#ifdef PP_AUDIO_GUARD
+		{ // BlinkUI (PaperPlane): HDMI plugged in or out -> quit; start.sh starts us again on the right screen + sound
+			static unsigned long hdmi_checked_at = 0;
+			if (now-hdmi_checked_at>=1000) {
+				hdmi_checked_at = now;
+				char st[16] = "";
+				getFile("/sys/class/drm/card0-HDMI-A-1/status", st, sizeof(st));
+				int plugged = prefixMatch("connected", st);
+				if (st[0] && exists("/tmp/pp_hdmi") && plugged!=getInt("/tmp/pp_hdmi")) {
+					LOG_info("HDMI %s: restarting minui\n", plugged ? "plugged in" : "unplugged");
+					if (top->entries->count>0) saveLast(((Entry*)top->entries->items[top->selected])->path); // come back to the same game
+					quit = 1;
+				}
+			}
+		}
+#endif
+		if (card2_notice_until && (now>=card2_notice_until || stack->count>1)) {
+			card2_notice_until = 0;
 			dirty = 1;
 		}
 		if (dirty || ticker_dirty) {
@@ -1903,6 +1946,7 @@ int main (int argc, char *argv[]) {
 			
 				// buttons
 				if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "Y",fav_notice,  NULL }, 0, screen, 0);
+				else if (card2_notice_until) GFX_blitButtonGroup((char*[]){ "!","CARD 2 NOT SET UP: SEE TOOLS",  NULL }, 0, screen, 0);
 				else if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
 				else if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME",  NULL }, 0, screen, 0);
 				else GFX_blitButtonGroup((char*[]){ 

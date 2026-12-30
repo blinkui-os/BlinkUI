@@ -1768,6 +1768,18 @@ static void PWR_exitSleep(void) {
 }
 
 static void PWR_waitForWake(void) {
+#ifdef PP_AUDIO_GUARD
+	// BlinkUI (PaperPlane, parity plan round 3, opt-in while tested): real suspend (mem_sleep = deep) when
+	// .userdata/<platform>/pp-deep-sleep exists. The write blocks until the power key wakes the chip.
+	if (exists(USERDATA_PATH "/pp-deep-sleep")) {
+		int fd = open("/sys/power/state", O_WRONLY);
+		if (fd>=0) {
+			int ok = write(fd, "mem", 3)==3;
+			close(fd);
+			if (ok) { PAD_reset(); return; }
+		}
+	}
+#endif
 	uint32_t sleep_ticks = SDL_GetTicks();
 	while (!PAD_wake()) {
 		if (pwr.requested_wake) {
