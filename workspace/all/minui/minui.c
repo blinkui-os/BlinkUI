@@ -228,7 +228,7 @@ static char* mapGet(Hash* map, Array* dirs, char* path, int is_collection) {
 	snprintf(key, sizeof(key), "%i\t%s", d, filename);
 	return Hash_get(map, key);
 }
-// BlinkUI: Favourites (Y toggles the selected game; listed in the order added)
+// BlinkUI: Favourites (Y toggles the selected game, SELECT on PaperPlane where Y = info; listed in the order added)
 #define FAVOURITES_PATH SHARED_USERDATA_PATH "/.minui/favourites.txt"
 #define FAUX_FAVOURITES_PATH SDCARD_PATH "/Favourites"
 
@@ -1495,6 +1495,173 @@ static void toggleFavourite(Entry* entry, unsigned long now) {
 	if (hasFavourites()!=had) Directory_reload(stack->items[0]);
 }
 
+#ifdef PP_INFO_SCREEN
+// BlinkUI (PaperPlane): game info screen. Y opens it on a game, B or Y closes it, no actions on it.
+// Data: <rom folder>/.media/<game>.png (art, fits 280x400) + <game>.txt (key=value lines:
+// title, year, maker, genre, players, about), written by tools/pp_media_export.py from RomM.
+// <game> = file name without extension, or the folder name for a multi-disc folder. Works on both cards.
+#define INFO_ART_W 280
+#define INFO_ART_H 400
+static struct {
+	char title[256];
+	char year[16];
+	char maker[128];
+	char genre[128];
+	char players[32];
+	char about[1024];
+	int has_txt;
+	SDL_Surface* art;
+} info;
+static SDL_Surface* info_screen;
+static void GameInfo_free(void) {
+	if (info.art) SDL_FreeSurface(info.art);
+	info.art = NULL;
+}
+static void GameInfo_value(char* line, const char* key, char* dst, int size) {
+	int n = strlen(key);
+	if (strncmp(line, key, n)==0 && line[n]=='=') {
+		strncpy(dst, line+n+1, size-1);
+		dst[size-1] = '\0';
+	}
+}
+static void GameInfo_load(Entry* entry) {
+	GameInfo_free();
+	memset(&info, 0, sizeof(info));
+	char dir[MAX_PATH];
+	strcpy(dir, entry->path);
+	char* slash = strrchr(dir, '/');
+	if (!slash) return;
+	char base[256];
+	strncpy(base, slash+1, sizeof(base)-1);
+	base[sizeof(base)-1] = '\0';
+	*slash = '\0';
+	if (entry->type==ENTRY_ROM) {
+		char* ext = strrchr(base, '.');
+		if (ext && ext!=base) *ext = '\0';
+	}
+	char path[MAX_PATH*2];
+	snprintf(path, sizeof(path), "%s/.media/%s.png", dir, base);
+	if (exists(path)) {
+		info.art = IMG_Load(path);
+		if (info.art && (info.art->w>INFO_ART_W || info.art->h>INFO_ART_H)) GameInfo_free(); // wrong size: skip, never overflow the layout
+	}
+	snprintf(path, sizeof(path), "%s/.media/%s.txt", dir, base);
+	FILE* f = fopen(path, "r");
+	if (f) {
+		info.has_txt = 1;
+		char line[1100];
+		while (fgets(line, sizeof(line), f)) {
+			line[strcspn(line, "\r\n")] = '\0';
+			GameInfo_value(line, "title", info.title, sizeof(info.title));
+			GameInfo_value(line, "year", info.year, sizeof(info.year));
+			GameInfo_value(line, "maker", info.maker, sizeof(info.maker));
+			GameInfo_value(line, "genre", info.genre, sizeof(info.genre));
+			GameInfo_value(line, "players", info.players, sizeof(info.players));
+			GameInfo_value(line, "about", info.about, sizeof(info.about));
+		}
+		fclose(f);
+	}
+	if (!info.title[0]) {
+		char* name = entry->name;
+		trimSortingMeta(&name);
+		strncpy(info.title, name, sizeof(info.title)-1);
+	}
+}
+static void GameInfo_blitLine(TTF_Font* f, const char* str, SDL_Color c, int x, int y) {
+	if (!str[0]) return;
+	SDL_Surface* text = TTF_RenderUTF8_Blended(f, str, c);
+	if (!text) return;
+	SDL_BlitSurface(text, NULL, info_screen, &(SDL_Rect){x,y});
+	SDL_FreeSurface(text);
+}
+static int GameInfo_width(TTF_Font* f, const char* s) {
+	int w = 0;
+	TTF_SizeUTF8(f, s, &w, NULL);
+	return w;
+}
+// word-wraps str into width w, at most max_lines (the last one ends in "..." if cut); returns the y below it
+static int GameInfo_blitWrapped(TTF_Font* f, const char* str, SDL_Color c, int x, int y, int w, int max_lines) {
+	int lh = TTF_FontLineSkip(f);
+	const char* p = str;
+	char line[1100];
+	for (int lines=0; *p && lines<max_lines; lines++) {
+		while (*p==' ') p++;
+		if (!*p) break;
+		int fit = 0; // bytes of p that fit, ending at a word end
+		const char* q = p;
+		while (1) {
+			const char* sp = strchr(q, ' ');
+			int len = sp ? (int)(sp-p) : (int)strlen(p);
+			memcpy(line, p, len); line[len] = '\0';
+			if (GameInfo_width(f, line)>w) break;
+			fit = len;
+			if (!sp) break;
+			q = sp+1;
+		}
+		if (!fit) { // one word wider than the box: cut it at a character boundary
+			int len = strlen(p);
+			while (len>0) {
+				memcpy(line, p, len); line[len] = '\0';
+				if (GameInfo_width(f, line)<=w) break;
+				do len--; while (len>0 && (p[len]&0xC0)==0x80);
+			}
+			fit = len>0 ? len : 1;
+		}
+		int more = p[fit]!='\0';
+		memcpy(line, p, fit); line[fit] = '\0';
+		if (more && lines==max_lines-1) { // last line: drop words until "..." fits
+			strcat(line, "...");
+			while (GameInfo_width(f, line)>w) {
+				line[strlen(line)-3] = '\0';
+				char* sp = strrchr(line, ' ');
+				if (!sp) break;
+				strcpy(sp, "...");
+			}
+		}
+		GameInfo_blitLine(f, line, c, x, y);
+		y += lh;
+		p += fit;
+	}
+	return y;
+}
+static void GameInfo_draw(SDL_Surface* dst) {
+	info_screen = dst;
+	int pad = SCALE1(PADDING);
+	int x = pad;
+	if (info.art) {
+		int oy = pad + (INFO_ART_H - info.art->h)/2;
+		if (oy<pad) oy = pad;
+		SDL_BlitSurface(info.art, NULL, info_screen, &(SDL_Rect){pad + (INFO_ART_W-info.art->w)/2, oy});
+		x = pad + INFO_ART_W + pad;
+	}
+	int w = info_screen->w - x - pad;
+	int bottom = info_screen->h - SCALE1(PADDING + PILL_SIZE + PADDING); // stay above the hint bar
+	int y = pad;
+	y = GameInfo_blitWrapped(font.large, info.title, COLOR_WHITE, x, y, w, 3);
+	y += SCALE1(4);
+	if (!info.has_txt) {
+		GameInfo_blitLine(font.small, "No info yet", COLOR_DARK_TEXT, x, y);
+		return;
+	}
+	char tmp[300];
+	tmp[0] = '\0';
+	if (info.year[0] && info.maker[0]) snprintf(tmp, sizeof(tmp), "%s  %s", info.year, info.maker);
+	else snprintf(tmp, sizeof(tmp), "%s%s", info.year, info.maker);
+	if (tmp[0]) y = GameInfo_blitWrapped(font.small, tmp, COLOR_DARK_TEXT, x, y, w, 2);
+	if (info.genre[0]) y = GameInfo_blitWrapped(font.small, info.genre, COLOR_DARK_TEXT, x, y, w, 2);
+	if (info.players[0]) {
+		snprintf(tmp, sizeof(tmp), "%s %s", info.players, strcmp(info.players, "1")==0 ? "player" : "players");
+		y = GameInfo_blitWrapped(font.small, tmp, COLOR_DARK_TEXT, x, y, w, 1);
+	}
+	if (info.about[0]) {
+		y += SCALE1(6);
+		int lh = TTF_FontLineSkip(font.tiny);
+		int max_lines = (bottom - y) / lh;
+		if (max_lines>0) GameInfo_blitWrapped(font.tiny, info.about, COLOR_WHITE, x, y, w, max_lines);
+	}
+}
+#endif
+
 static void Menu_init(void) {
 	stack = Array_new(); // array of open Directories
 	recents = Array_new();
@@ -1555,6 +1722,9 @@ int main (int argc, char *argv[]) {
 	#define TICKER_SPEED 40   // pixels per second (before SCALE1)
 	#define TICKER_CYCLES 3   // scroll this many times, then rest until reselected
 	int show_version = 0;
+#ifdef PP_INFO_SCREEN
+	int show_info = 0; // BlinkUI: game info screen
+#endif
 	int show_setting = 0; // 1=brightness,2=volume
 	int was_online = PLAT_isOnline();
 	
@@ -1579,6 +1749,16 @@ int main (int argc, char *argv[]) {
 		if (was_online!=is_online) dirty = 1;
 		was_online = is_online;
 		
+#ifdef PP_INFO_SCREEN
+		if (show_info) {
+			if (PAD_justPressed(BTN_B) || PAD_justPressed(BTN_Y)) {
+				show_info = 0;
+				GameInfo_free();
+				dirty = 1;
+			}
+		}
+		else
+#endif
 		if (show_version) {
 			if (PAD_justPressed(BTN_B) || PAD_tappedMenu(now)) {
 				show_version = 0;
@@ -1703,7 +1883,16 @@ int main (int argc, char *argv[]) {
 
 				if (total>0) readyResume(top->entries->items[top->selected]);
 			}
+#ifdef PP_INFO_SCREEN
+			else if (total>0 && PAD_justPressed(BTN_Y) && canFavourite(top->entries->items[top->selected])) { // BlinkUI: Y = info, SELECT = favourite
+				GameInfo_load(top->entries->items[top->selected]);
+				show_info = 1;
+				dirty = 1;
+			}
+			else if (total>0 && PAD_justPressed(BTN_SELECT)) {
+#else
 			else if (total>0 && PAD_justPressed(BTN_Y)) {
+#endif
 				toggleFavourite(top->entries->items[top->selected], now);
 				total = top->entries->count;
 				dirty = 1;
@@ -1752,7 +1941,11 @@ int main (int argc, char *argv[]) {
 			// simple thumbnail support a thumbnail for a file or folder named NAME.EXT needs a corresponding /.res/NAME.EXT.png 
 			// that is no bigger than platform FIXED_HEIGHT x FIXED_HEIGHT
 			int had_thumb = 0;
-			if (!show_version && total>0) {
+			if (!show_version && total>0
+#ifdef PP_INFO_SCREEN
+				&& !show_info
+#endif
+			) {
 				Entry* entry = top->entries->items[top->selected];
 				char res_path[MAX_PATH];
 				
@@ -1778,6 +1971,15 @@ int main (int argc, char *argv[]) {
 				}
 			}
 			
+#ifdef PP_INFO_SCREEN
+			if (show_info) { // BlinkUI: no battery/wifi group here, the title uses the full width
+				GameInfo_draw(screen);
+				if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
+				else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP",  NULL }, 0, screen, 0);
+				GFX_blitButtonGroup((char*[]){ "B","BACK",  NULL }, 0, screen, 1);
+			}
+			else {
+#endif
 			int ow = GFX_blitHardwareGroup(screen, show_setting);
 			
 			if (show_version) {
@@ -1945,9 +2147,19 @@ int main (int argc, char *argv[]) {
 				}
 			
 				// buttons
+				#ifdef PP_INFO_SCREEN
+				if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "SELECT",fav_notice,  NULL }, 0, screen, 0);
+#else
 				if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "Y",fav_notice,  NULL }, 0, screen, 0);
+#endif
 				else if (card2_notice_until) GFX_blitButtonGroup((char*[]){ "!","CARD 2 NOT SET UP: SEE TOOLS",  NULL }, 0, screen, 0);
 				else if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
+#ifdef PP_INFO_SCREEN
+				else if (total>0 && canFavourite(top->entries->items[top->selected])) { // BlinkUI: a game: Y opens its info screen
+					if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME", "Y","INFO", NULL }, 0, screen, 0);
+					else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP", "Y","INFO", NULL }, 1, screen, 0);
+				}
+#endif
 				else if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME",  NULL }, 0, screen, 0);
 				else GFX_blitButtonGroup((char*[]){ 
 					BTN_SLEEP==BTN_POWER?"POWER":"MENU",
@@ -1969,6 +2181,9 @@ int main (int argc, char *argv[]) {
 				}
 			}
 
+#ifdef PP_INFO_SCREEN
+			}
+#endif
 			GFX_flip(screen);
 			static int first_flip = 1; if (first_flip) { first_flip = 0; LOG_uptime("first frame"); }
 			dirty = 0;
