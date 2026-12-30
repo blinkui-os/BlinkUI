@@ -143,7 +143,7 @@ Favourites & game info
 
 In a game list press Y to add the highlighted game to Favourites (press again to remove it).
 
-RG28XX (PaperPlane): SELECT adds/removes a favourite instead, and Y opens the game's info screen (box art, year, maker, genre, players and a short description). B or Y closes it. The info comes from Roms/<system>/.media/<game>.png and .txt, made on a computer from RomM by tools/pp_media_export.py; games without them show "No info yet".
+RG28XX (PaperPlane): SELECT opens the game's info screen (box art, year, maker, genre, players and a short description); a long description scrolls by itself or with UP/DOWN. B or SELECT closes it. The info comes from Roms/<system>/.media/<game>.png and .txt, made on a computer from RomM by tools/pp_media_export.py; games without them show "No info yet".
 
 ----------------------------------------
 Roms

@@ -228,7 +228,7 @@ static char* mapGet(Hash* map, Array* dirs, char* path, int is_collection) {
 	snprintf(key, sizeof(key), "%i\t%s", d, filename);
 	return Hash_get(map, key);
 }
-// BlinkUI: Favourites (Y toggles the selected game, SELECT on PaperPlane where Y = info; listed in the order added)
+// BlinkUI: Favourites (Y toggles the selected game; listed in the order added)
 #define FAVOURITES_PATH SHARED_USERDATA_PATH "/.minui/favourites.txt"
 #define FAUX_FAVOURITES_PATH SDCARD_PATH "/Favourites"
 
@@ -1496,7 +1496,7 @@ static void toggleFavourite(Entry* entry, unsigned long now) {
 }
 
 #ifdef PP_INFO_SCREEN
-// BlinkUI (PaperPlane): game info screen. Y opens it on a game, B or Y closes it, no actions on it.
+// BlinkUI (PaperPlane): game info screen. SELECT opens it on a game, B or SELECT closes it, no actions on it.
 // Data: <rom folder>/.media/<game>.png (art, fits 280x400) + <game>.txt (key=value lines:
 // title, year, maker, genre, players, about), written by tools/pp_media_export.py from RomM.
 // <game> = file name without extension, or the folder name for a multi-disc folder. Works on both cards.
@@ -1815,7 +1815,7 @@ int main (int argc, char *argv[]) {
 		
 #ifdef PP_INFO_SCREEN
 		if (show_info) {
-			if (PAD_justPressed(BTN_B) || PAD_justPressed(BTN_Y)) {
+			if (PAD_justPressed(BTN_B) || PAD_justPressed(BTN_SELECT)) {
 				show_info = 0;
 				GameInfo_free();
 				dirty = 1;
@@ -1949,15 +1949,13 @@ int main (int argc, char *argv[]) {
 				if (total>0) readyResume(top->entries->items[top->selected]);
 			}
 #ifdef PP_INFO_SCREEN
-			else if (total>0 && PAD_justPressed(BTN_Y) && canFavourite(top->entries->items[top->selected])) { // BlinkUI: Y = info, SELECT = favourite
+			else if (total>0 && PAD_justPressed(BTN_SELECT) && canFavourite(top->entries->items[top->selected])) { // BlinkUI: SELECT = info, Y = favourite (as on the Miyoo)
 				GameInfo_load(top->entries->items[top->selected]);
 				show_info = 1;
 				dirty = 1;
 			}
-			else if (total>0 && PAD_justPressed(BTN_SELECT)) {
-#else
-			else if (total>0 && PAD_justPressed(BTN_Y)) {
 #endif
+			else if (total>0 && PAD_justPressed(BTN_Y)) {
 				toggleFavourite(top->entries->items[top->selected], now);
 				total = top->entries->count;
 				dirty = 1;
@@ -2212,17 +2210,13 @@ int main (int argc, char *argv[]) {
 				}
 			
 				// buttons
-				#ifdef PP_INFO_SCREEN
-				if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "SELECT",fav_notice,  NULL }, 0, screen, 0);
-#else
-				if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "Y",fav_notice,  NULL }, 0, screen, 0);
-#endif
+								if (fav_notice_until) GFX_blitButtonGroup((char*[]){ "Y",fav_notice,  NULL }, 0, screen, 0);
 				else if (card2_notice_until) GFX_blitButtonGroup((char*[]){ "!","CARD 2 NOT SET UP: SEE TOOLS",  NULL }, 0, screen, 0);
 				else if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
 #ifdef PP_INFO_SCREEN
-				else if (total>0 && canFavourite(top->entries->items[top->selected])) { // BlinkUI: a game: Y opens its info screen
-					if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME", "Y","INFO", NULL }, 0, screen, 0);
-					else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP", "Y","INFO", NULL }, 1, screen, 0);
+				else if (total>0 && canFavourite(top->entries->items[top->selected])) { // BlinkUI: a game: SELECT opens its info screen
+					if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME", "SELECT","INFO", NULL }, 0, screen, 0);
+					else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP", "SELECT","INFO", NULL }, 1, screen, 0);
 				}
 #endif
 				else if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME",  NULL }, 0, screen, 0);
