@@ -127,8 +127,8 @@ static int remapMainline(int code) {
 		case 547: return 106; // right
 		case 305: return 304; // A
 		case 304: return 305; // B
-		case 307: return 307; // X
-		case 308: return 306; // Y
+		case 307: return 306; // physical Y (device tree calls it X; user-checked 2026-12-30)
+		case 308: return 307; // physical X
 		case 310: return 308; // L1
 		case 311: return 309; // R1
 		case 312: return 314; // L2
