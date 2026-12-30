@@ -2038,7 +2038,6 @@ int main (int argc, char *argv[]) {
 			if (show_info) { // BlinkUI: no battery/wifi group here, the title uses the full width
 				GameInfo_draw(screen, now);
 				if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
-				else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP",  NULL }, 0, screen, 0);
 				GFX_blitButtonGroup((char*[]){ "B","BACK",  NULL }, 0, screen, 1);
 			}
 			else {
@@ -2215,8 +2214,9 @@ int main (int argc, char *argv[]) {
 				else if (show_setting && !GetHDMI()) GFX_blitHardwareHints(screen, show_setting);
 #ifdef PP_INFO_SCREEN
 				else if (total>0 && canFavourite(top->entries->items[top->selected])) { // BlinkUI: a game: SELECT opens its info screen
+					// no POWER SLEEP hint here: with it the bar ran into B BACK (user 2026-12-30)
 					if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME", "SELECT","INFO", NULL }, 0, screen, 0);
-					else GFX_blitButtonGroup((char*[]){ BTN_SLEEP==BTN_POWER?"POWER":"MENU","SLEEP", "SELECT","INFO", NULL }, 1, screen, 0);
+					else GFX_blitButtonGroup((char*[]){ "SELECT","INFO", NULL }, 0, screen, 0);
 				}
 #endif
 				else if (can_resume) GFX_blitButtonGroup((char*[]){ "X","RESUME",  NULL }, 0, screen, 0);
@@ -2231,6 +2231,12 @@ int main (int argc, char *argv[]) {
 					}
 				}
 				else {
+#ifdef PP_INFO_SCREEN
+					if (stack->count>1 && can_resume && !fav_notice_until && !card2_notice_until && !show_setting && canFavourite(top->entries->items[top->selected])) {
+						GFX_blitButtonGroup((char*[]){ "A","OPEN", NULL }, 0, screen, 1); // left has RESUME + INFO: no room for BACK too
+					}
+					else
+#endif
 					if (stack->count>1) {
 						GFX_blitButtonGroup((char*[]){ "B","BACK", "A","OPEN", NULL }, 1, screen, 1);
 					}
