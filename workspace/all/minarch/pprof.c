@@ -5,6 +5,8 @@
 #include <signal.h>
 #include <sys/time.h>
 #include <ucontext.h>
+#include <execinfo.h>
+#include <string.h>
 typedef struct { const char *dli_fname; void *dli_fbase; const char *dli_sname; void *dli_saddr; } pp_Dl_info;
 extern int pp_dladdr(const void*, pp_Dl_info*) __asm__("dladdr");
 #define Dl_info pp_Dl_info
@@ -84,6 +86,15 @@ static void crash_handler(int sig, siginfo_t* si, void* uc_) {
 		pp_Dl_info2 di; int ok = pp_dladdr2((void*)a[i], &di) && di.dli_fname;
 		fprintf(stderr, "BlinkUI CRASH sig %d addr %p %s %p = %s+0x%lx %s\n", sig, si->si_addr, i ? "lr" : "pc", (void*)a[i],
 			ok ? di.dli_fname : "?", ok ? (unsigned long)(a[i] - (uintptr_t)di.dli_fbase) : 0UL, ok && di.dli_sname ? di.dli_sname : "");
+	}
+	char comm[32] = "?"; FILE* cf = fopen("/proc/thread-self/comm", "r");
+	if (cf) { if (fgets(comm, sizeof(comm), cf)) comm[strcspn(comm, "\n")] = 0; fclose(cf); }
+	fprintf(stderr, "BlinkUI CRASH si_code %d si_pid %d thread '%s'\n", si->si_code, (int)si->si_pid, comm);
+	void* bt[32]; int n = backtrace(bt, 32);   // from inside the handler: frames through the signal frame
+	for (int i = 0; i < n; i++) {
+		pp_Dl_info2 di; int ok = pp_dladdr2(bt[i], &di) && di.dli_fname;
+		fprintf(stderr, "BlinkUI BT %2d %p = %s+0x%lx %s\n", i, bt[i], ok ? di.dli_fname : "?",
+			ok ? (unsigned long)((uintptr_t)bt[i] - (uintptr_t)di.dli_fbase) : 0UL, ok && di.dli_sname ? di.dli_sname : "");
 	}
 	fflush(stderr);
 	signal(sig, SIG_DFL); raise(sig);

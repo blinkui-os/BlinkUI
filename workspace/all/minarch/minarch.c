@@ -3161,8 +3161,9 @@ void Core_quit(void) {
 	if (core.initialized) {
 		SRAM_write();
 		RTC_write();
+		HW_contextDestroy(); // BlinkUI: GLES cores: the core's context_destroy first (RetroArch order)
 		HW_begin(); core.unload_game(); HW_end();
-		HW_destroy(); // BlinkUI: GLES cores: context_destroy + our context
+		HW_destroy(); // BlinkUI: our FBO/texture/context
 		core.deinit();
 		core.initialized = 0;
 	}

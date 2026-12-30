@@ -358,6 +358,13 @@ static void HW_present(unsigned w, unsigned h, double aspect) {
 	}
 }
 
+// RetroArch order: the core's context_destroy runs BEFORE retro_unload_game (PPSSPP frees its context in
+// unload_game, so calling it after = NULL crash on quit). Called once; HW_destroy skips it afterwards.
+static void HW_contextDestroy(void) {
+	if (!hw.active || !hw.cb.context_destroy) return;
+	HW_begin(); hw.cb.context_destroy(); HW_end();
+	hw.cb.context_destroy = NULL;
+}
 static void HW_destroy(void) {
 	if (!hw.active) return;
 	HW_begin();

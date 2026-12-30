@@ -1097,13 +1097,16 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 	
 	SDL_LockAudio(); SND_updateDRC(frame_count); SDL_UnlockAudio();
 	pp_batches++;
+	static int pp_peak; // loudest sample since the last log line: 0 = the core sends silence
+	for (size_t i = 0; i < frame_count; i++) { int l = abs(frames[i].left), r = abs(frames[i].right);
+		if (l > pp_peak) pp_peak = l; if (r > pp_peak) pp_peak = r; }
 	uint32_t pp_now = SDL_GetTicks();
 	if (pp_now - pp_last_log >= 5000) {
 		int fill = snd.frame_in - snd.frame_out; if (fill<0) fill += snd.frame_count;
-		if (pp_last_log && (pp_underruns || pp_empty)) LOG_info("BlinkUI audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f\n",
+		if (pp_last_log) LOG_info("BlinkUI audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f, peak %i\n",
 			pp_batches*1000.0/(pp_now-pp_last_log), pp_callbacks*1000/(pp_now-pp_last_log),
-			pp_underruns, pp_empty, fill, snd.frame_count, drc_rate_est, drc_step);
-		pp_last_log = pp_now; pp_batches = 0; pp_callbacks = 0; pp_underruns = 0; pp_empty = 0;
+			pp_underruns, pp_empty, fill, snd.frame_count, drc_rate_est, drc_step, pp_peak);
+		pp_peak = 0; pp_last_log = pp_now; pp_batches = 0; pp_callbacks = 0; pp_underruns = 0; pp_empty = 0;
 	}
 	
 	// LOG_info("%8i batching samples (%i frames)\n", ms(), frame_count);
