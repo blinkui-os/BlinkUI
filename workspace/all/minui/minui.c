@@ -2049,15 +2049,17 @@ int main (int argc, char *argv[]) {
 			
 			if (show_version) {
 				if (!version) {
-					char release[256];
-					getFile(ROOT_SYSTEM_PATH "/version.txt", release, 256);
+					char release[256] = "";
+					if (exists(ROOT_SYSTEM_PATH "/version.txt")) getFile(ROOT_SYSTEM_PATH "/version.txt", release, 256);
 					
+					// "<release>\n<commit>\n"; a missing or short file must not crash (NULL from strchr)
 					char *tmp,*commit;
-					commit = strrchr(release, '\n');
-					commit[0] = '\0';
-					commit = strrchr(release, '\n')+1;
+					tmp = strrchr(release, '\n');
+					if (tmp && tmp[1]=='\0') tmp[0] = '\0';
 					tmp = strchr(release, '\n');
-					tmp[0] = '\0';
+					if (tmp) { tmp[0] = '\0'; commit = tmp+1; }
+					else commit = "";
+					if (!release[0]) strcpy(release, "unknown");
 					
 					// TODO: not sure if I want bare PLAT_* calls here
 					char* extra_key = "Model";
