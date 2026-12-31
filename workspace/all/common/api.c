@@ -1049,7 +1049,11 @@ static SND_Frame drc_prev = {0,0};
 static uint32_t drc_win_start = 0, drc_last_batch = 0;
 static int drc_win_frames = 0;
 #define DRC_MAX_SKEW 0.02  // max fill correction (2%)
-#define DRC_LIMIT    0.08  // never stray >8% from nominal
+#define DRC_LIMIT    0.08  // never follow a source >8% slower than nominal (RG28XX panel 57.7 Hz = -3.8%)
+// BlinkUI: and never >1% faster: a core whose own thread runs ahead (PPSSPP's emu thread pushed ~47000/s for a
+// 44100 core, 2026-12-31) was played ~6.6% fast and crackled on overflow. Capped, a full buffer makes
+// SND_batchSamples wait, which holds the core to real time at the right pitch.
+#define DRC_LIMIT_UP 0.01
 static int SND_resampleDRC(SND_Frame frame) {
 	while (drc_pos < 1.0) {
 		if (snd.frame_in==snd.frame_filled) { drc_pos = 1.0; break; } // full, drop
@@ -1073,7 +1077,7 @@ static void SND_updateDRC(size_t frame_count) {
 	drc_win_frames += frame_count;
 	if (now - drc_win_start >= 1000) {
 		double rate = drc_win_frames * 1000.0 / (now - drc_win_start);
-		if (rate > nominal*(1-DRC_LIMIT) && rate < nominal*(1+DRC_LIMIT))
+		if (rate > nominal*(1-DRC_LIMIT) && rate < nominal*(1+DRC_LIMIT_UP))
 			drc_rate_est = drc_rate_est*0.7 + rate*0.3;
 		drc_win_start = now; drc_win_frames = 0;
 	}
