@@ -27,7 +27,7 @@ typedef struct Settings {
 } Settings;
 static Settings DefaultSettings = {
 	.version = SETTINGS_VERSION,
-	.brightness = 2,
+	.brightness = 5, // was 2: too dim on a fresh RG28XX card (BlinkUI first start)
 	.headphones = 4,
 	.speaker = 8,
 	.jack = 0,
