@@ -56,8 +56,8 @@ static const char* folder_aliases[][3] = {
 	{"tgcd","PCECD","NEC TurboGrafx-CD"}, {"turbografxcd","PCECD","NEC TurboGrafx-CD"},
 	{"psx","PS","Sony PlayStation"}, {"ps1","PS","Sony PlayStation"}, {"ps","PS","Sony PlayStation"}, {"psp","PSP","Sony PSP"},
 	{"neogeo","NG","SNK Neo Geo"}, {"ngp","NGP","SNK Neo Geo Pocket"}, {"ngpc","NGPC","SNK Neo Geo Pocket Color"},
-	{"mame","MAME","Arcade - MAME 2003-Plus"}, {"mame2003plus","MAME","Arcade - MAME 2003-Plus"},
-	{"fbneo","FBN","Arcade - FBNeo"}, {"fbn","FBN","Arcade - FBNeo"}, {"fba","FBN","Arcade - FBNeo"},
+	{"mame","MAME","Arcade"}, {"mame2003plus","MAME","Arcade"},
+	{"fbneo","FBN","Arcade"}, {"fbn","FBN","Arcade"}, {"fba","FBN","Arcade"},
 	{"cps1","CPS1","Capcom CPS1"}, {"cps2","CPS2","Capcom CPS2"}, {"cps3","CPS3","Capcom CPS3"},
 	{"amiga","AMIGA","Commodore Amiga"}, {"pico8","P8","PICO-8"}, {"pico-8","P8","PICO-8"},
 	{NULL,NULL,NULL}
