@@ -954,13 +954,13 @@ static struct SND_Context {
 	SND_Resampler resample;
 } snd = {0};
 // BlinkUI: audio diagnostics
-static volatile int pp_underruns = 0;
-static volatile int pp_empty = 0;
-static volatile int pp_callbacks = 0;
-static uint32_t pp_last_log = 0;
-static int pp_batches = 0;
+static volatile int ppa_underruns = 0;
+static volatile int ppa_empty = 0;
+static volatile int ppa_callbacks = 0;
+static uint32_t ppa_last_log = 0;
+static int ppa_batches = 0;
 static void SND_audioCallback(void* userdata, uint8_t* stream, int len) { // plat_sound_callback
-	pp_callbacks++;
+	ppa_callbacks++;
 	
 	// return (void)memset(stream,0,len); // TODO: tmp, silent
 	
@@ -984,7 +984,7 @@ static void SND_audioCallback(void* userdata, uint8_t* stream, int len) { // pla
 		if (snd.frame_out>=snd.frame_count) snd.frame_out = 0;
 	}
 	
-	if (len>0) { if (len==SAMPLES) pp_empty++; else pp_underruns++; }
+	if (len>0) { if (len==SAMPLES) ppa_empty++; else ppa_underruns++; }
 	int zero = len>0 && len==SAMPLES;
 	if (zero) return (void)memset(out,0,len*(sizeof(int16_t) * 2));
 	// else if (len>=5) LOG_info("%8i BUFFER UNDERRUN (%i/%i frames)\n", ms(), len,full_len);
@@ -1100,17 +1100,17 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 	if (snd.frame_count==0) return 0;
 	
 	SDL_LockAudio(); SND_updateDRC(frame_count); SDL_UnlockAudio();
-	pp_batches++;
-	static int pp_peak; // loudest sample since the last log line: 0 = the core sends silence
+	ppa_batches++;
+	static int ppa_peak; // loudest sample since the last log line: 0 = the core sends silence
 	for (size_t i = 0; i < frame_count; i++) { int l = abs(frames[i].left), r = abs(frames[i].right);
-		if (l > pp_peak) pp_peak = l; if (r > pp_peak) pp_peak = r; }
-	uint32_t pp_now = SDL_GetTicks();
-	if (pp_now - pp_last_log >= 5000) {
+		if (l > ppa_peak) ppa_peak = l; if (r > ppa_peak) ppa_peak = r; }
+	uint32_t ppa_now = SDL_GetTicks();
+	if (ppa_now - ppa_last_log >= 5000) {
 		int fill = snd.frame_in - snd.frame_out; if (fill<0) fill += snd.frame_count;
-		if (pp_last_log) LOG_info("PP audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f, peak %i\n",
-			pp_batches*1000.0/(pp_now-pp_last_log), pp_callbacks*1000/(pp_now-pp_last_log),
-			pp_underruns, pp_empty, fill, snd.frame_count, drc_rate_est, drc_step, pp_peak);
-		pp_peak = 0; pp_last_log = pp_now; pp_batches = 0; pp_callbacks = 0; pp_underruns = 0; pp_empty = 0;
+		if (ppa_last_log) LOG_info("PP audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f, peak %i\n",
+			ppa_batches*1000.0/(ppa_now-ppa_last_log), ppa_callbacks*1000/(ppa_now-ppa_last_log),
+			ppa_underruns, ppa_empty, fill, snd.frame_count, drc_rate_est, drc_step, ppa_peak);
+		ppa_peak = 0; ppa_last_log = ppa_now; ppa_batches = 0; ppa_callbacks = 0; ppa_underruns = 0; ppa_empty = 0;
 	}
 	
 	// LOG_info("%8i batching samples (%i frames)\n", ms(), frame_count);
