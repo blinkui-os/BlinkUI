@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <math.h>
@@ -33,9 +34,56 @@ int hide(char* file_name) {
 	return file_name[0]=='.' || suffixMatch(".disabled", file_name) || exactMatch("map.txt", file_name);
 }
 
+#ifdef PP_FOLDER_ALIASES
+// Release plan step 3b: Roms folders named the way other firmwares do it (no "(TAG)") still work.
+// alias (any case) -> pak tag + the name shown in the menu (regional name kept: genesis vs megadrive)
+static const char* folder_aliases[][3] = {
+	{"nes","FC","Nintendo NES"}, {"famicom","FC","Nintendo Famicom"}, {"fc","FC","Nintendo Famicom"},
+	{"fds","FC","Nintendo Famicom Disk System"},
+	{"snes","SFC","Nintendo SNES"}, {"sfc","SFC","Nintendo Super Famicom"}, {"superfamicom","SFC","Nintendo Super Famicom"},
+	{"gb","GB","Nintendo Game Boy"}, {"gbc","GBC","Nintendo Game Boy Color"}, {"gba","GBA","Nintendo Game Boy Advance"},
+	{"sgb","SGB","Nintendo Super Game Boy"}, {"vb","VB","Nintendo Virtual Boy"}, {"virtualboy","VB","Nintendo Virtual Boy"},
+	{"pokemini","PKM","Nintendo Pokemon Mini"}, {"n64","N64","Nintendo 64"},
+	{"sg1000","SMS","Sega SG-1000"}, {"sg-1000","SMS","Sega SG-1000"}, {"mastersystem","SMS","Sega Master System"},
+	{"sms","SMS","Sega Master System"}, {"markiii","SMS","Sega Mark III"}, {"gamegear","GG","Sega Game Gear"},
+	{"gg","GG","Sega Game Gear"}, {"megadrive","MD","Sega Mega Drive"}, {"md","MD","Sega Mega Drive"},
+	{"genesis","MD","Sega Genesis"}, {"megacd","SEGACD","Sega Mega-CD"}, {"segacd","SEGACD","Sega CD"},
+	{"sega32x","32X","Sega 32X"}, {"32x","32X","Sega 32X"}, {"dreamcast","DC","Sega Dreamcast"}, {"dc","DC","Sega Dreamcast"},
+	{"naomi","NAOMI","Sega NAOMI"}, {"atomiswave","AW","Sammy Atomiswave"},
+	{"pcengine","PCE","NEC PC Engine"}, {"pce","PCE","NEC PC Engine"}, {"tg16","PCE","NEC TurboGrafx-16"},
+	{"tg-16","PCE","NEC TurboGrafx-16"}, {"turbografx16","PCE","NEC TurboGrafx-16"},
+	{"pcenginecd","PCECD","NEC PC Engine CD"}, {"pcecd","PCECD","NEC PC Engine CD"}, {"tg-cd","PCECD","NEC TurboGrafx-CD"},
+	{"tgcd","PCECD","NEC TurboGrafx-CD"}, {"turbografxcd","PCECD","NEC TurboGrafx-CD"},
+	{"psx","PS","Sony PlayStation"}, {"ps1","PS","Sony PlayStation"}, {"ps","PS","Sony PlayStation"}, {"psp","PSP","Sony PSP"},
+	{"neogeo","NG","SNK Neo Geo"}, {"ngp","NGP","SNK Neo Geo Pocket"}, {"ngpc","NGPC","SNK Neo Geo Pocket Color"},
+	{"mame","MAME","Arcade - MAME 2003-Plus"}, {"mame2003plus","MAME","Arcade - MAME 2003-Plus"},
+	{"fbneo","FBN","Arcade - FBNeo"}, {"fbn","FBN","Arcade - FBNeo"}, {"fba","FBN","Arcade - FBNeo"},
+	{"cps1","CPS1","Capcom CPS1"}, {"cps2","CPS2","Capcom CPS2"}, {"cps3","CPS3","Capcom CPS3"},
+	{"amiga","AMIGA","Commodore Amiga"}, {"pico8","P8","PICO-8"}, {"pico-8","P8","PICO-8"},
+	{NULL,NULL,NULL}
+};
+// index of the alias for a top-level Roms folder path (or bare folder name) without "(TAG)", else -1
+static int folderAlias(const char* path) {
+	char canon[MAX_PATH]; const char* name = path;
+	canonRomsPath(path, canon);
+	if (prefixMatch(ROMS_PATH "/", canon)) {
+		name = canon + strlen(ROMS_PATH) + 1;
+		if (strchr(name, '/')) return -1; // a game or subfolder, not the system folder
+	}
+	else if (strchr(path, '/')) return -1;
+	if (strchr(name, '(')) return -1;
+	for (int i=0; folder_aliases[i][0]; i++) if (strcasecmp(name, folder_aliases[i][0])==0) return i;
+	return -1;
+}
+#endif
+
 void getDisplayName(const char* in_name, char* out_name) {
 	char* tmp;
 	char work_name[256];
+#ifdef PP_FOLDER_ALIASES
+	int alias = folderAlias(in_name);
+	if (alias>=0) { strcpy(out_name, folder_aliases[alias][2]); return; }
+#endif
 	strcpy(work_name, in_name);
 	strcpy(out_name, in_name);
 	
@@ -95,6 +143,11 @@ void getEmuName(const char* in_name, char* out_name) { // NOTE: both char arrays
 		tmp = out_name;
 	}
 
+#ifdef PP_FOLDER_ALIASES
+	if (!strchr(tmp, '(')) {
+		for (int i=0; folder_aliases[i][0]; i++) if (strcasecmp(tmp, folder_aliases[i][0])==0) { strcpy(out_name, folder_aliases[i][1]); return; }
+	}
+#endif
 	// finally extract pak name from parenths if present
 	tmp = strrchr(tmp, '(');
 	if (tmp) {
