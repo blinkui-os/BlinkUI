@@ -490,7 +490,7 @@ static void State_getPath(char* filename) {
 	sprintf(filename, "%s/%s.st%i", core.states_dir, game.name, state_slot);
 }
 static void State_read(void) { // from picoarch
-	size_t state_size = core.serialize_size();
+	HW_begin(); size_t state_size = core.serialize_size(); HW_end(); // PPSSPP pauses its emu thread here and renders a frame: needs the core GL context
 	if (!state_size) return;
 
 	int was_ff = fast_forward;
@@ -533,7 +533,7 @@ error:
 	fast_forward = was_ff;
 }
 static void State_write(void) { // from picoarch
-	size_t state_size = core.serialize_size();
+	HW_begin(); size_t state_size = core.serialize_size(); HW_end(); // PPSSPP pauses its emu thread here and renders a frame: needs the core GL context
 	if (!state_size) return;
 	
 	int was_ff = fast_forward;
