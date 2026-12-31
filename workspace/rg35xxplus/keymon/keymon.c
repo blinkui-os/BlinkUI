@@ -50,6 +50,23 @@ int getInt(char* path) {
 	return i;
 }
 
+// BlinkUI (PaperPlane): /tmp/pp_hdmi only says which screen this run started on; the live cable state is the
+// DRM connector, which must be told to "detect" first (the kernel line forces the port off: video=HDMI-A-1:d).
+// Watching it here lets a running game see the plug/unplug (minarch hdmimon: autosave + resume note, quit,
+// start.sh starts minui again on the right screen and it resumes the game).
+#define PP_DRM_HDMI "/sys/class/drm/card0-HDMI-A-1/status"
+static int liveHDMIState(void) {
+	if (access(PP_HDMI_PATH, F_OK)!=0) return getInt(HDMI_STATE_PATH);
+	FILE* f = fopen(PP_DRM_HDMI, "w");
+	if (f) { fputs("detect", f); fclose(f); }
+	char st[16] = "";
+	f = fopen(PP_DRM_HDMI, "r");
+	if (!f) return getInt(PP_HDMI_PATH);
+	if (!fgets(st, sizeof(st), f)) st[0] = '\0';
+	fclose(f);
+	return strncmp(st, "connected", 9)==0;
+}
+
 static void* watchHDMI(void *arg) {
 	int has_hdmi,had_hdmi;
 	
@@ -59,7 +76,7 @@ static void* watchHDMI(void *arg) {
 	while(1) {
 		sleep(1);
 		
-		has_hdmi = getHDMIState();
+		has_hdmi = liveHDMIState();
 		if (had_hdmi!=has_hdmi) {
 			had_hdmi = has_hdmi;
 			SetHDMI(has_hdmi);
