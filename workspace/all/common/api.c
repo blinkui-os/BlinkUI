@@ -1107,7 +1107,7 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 	uint32_t pp_now = SDL_GetTicks();
 	if (pp_now - pp_last_log >= 5000) {
 		int fill = snd.frame_in - snd.frame_out; if (fill<0) fill += snd.frame_count;
-		if (pp_last_log) LOG_info("BlinkUI audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f, peak %i\n",
+		if (pp_last_log) LOG_info("PP audio: %.2f fps, %i cb/s, underruns %i, empty %i, fill %i/%i, in %.0f/s, step %.5f, peak %i\n",
 			pp_batches*1000.0/(pp_now-pp_last_log), pp_callbacks*1000/(pp_now-pp_last_log),
 			pp_underruns, pp_empty, fill, snd.frame_count, drc_rate_est, drc_step, pp_peak);
 		pp_peak = 0; pp_last_log = pp_now; pp_batches = 0; pp_callbacks = 0; pp_underruns = 0; pp_empty = 0;

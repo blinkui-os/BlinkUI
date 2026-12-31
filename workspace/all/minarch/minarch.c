@@ -1940,7 +1940,7 @@ static bool environment_callback(unsigned cmd, void *data) { // copied from pico
 	case RETRO_ENVIRONMENT_SET_ROTATION: { /* 1 */
 		// BlinkUI: rotate in software (vertical arcade games in FBNeo), see video_refresh_callback
 		video_rotation = data ? (*(const unsigned *)data) & 3 : 0;
-		LOG_info("BlinkUI rotation: %i (x90 ccw)\n", video_rotation);
+		LOG_info("PP rotation: %i (x90 ccw)\n", video_rotation);
 		break;
 	}
 	case RETRO_ENVIRONMENT_GET_OVERSCAN: { /* 2 */
@@ -1976,7 +1976,7 @@ static bool environment_callback(unsigned cmd, void *data) { // copied from pico
 
 		// BlinkUI: accept XRGB8888 too and convert each frame to RGB565 (video_refresh_callback).
 		// mame2003_plus ignores a refusal and sends 32-bit frames anyway (stretched half picture, wrong colours).
-		if (*format == RETRO_PIXEL_FORMAT_XRGB8888) { src_8888 = 1; LOG_info("BlinkUI: XRGB8888 -> RGB565\n"); }
+		if (*format == RETRO_PIXEL_FORMAT_XRGB8888) { src_8888 = 1; LOG_info("PP: XRGB8888 -> RGB565\n"); }
 		else if (*format == RETRO_PIXEL_FORMAT_RGB565) src_8888 = 0;
 		else return false;
 		break;
