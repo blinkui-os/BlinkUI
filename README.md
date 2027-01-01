@@ -8,7 +8,7 @@
 **BlinkUI is an unofficial MinUI fork on a PaperPlaneOS base, for the Anbernic RG28XX.** It is not made or
 endorsed by Shaun Inman (MinUI) or the PaperPlaneOS developers: please report problems here, not to them.
 
-MinUI's simple, clean menu on a fast modern system: about 2.5 seconds from power-on to the menu, more
+MinUI's simple, clean menu on a fast modern system: about 2 seconds from power-on to the menu, more
 systems, and a few well-chosen extras.
 
 - **Download**: the Releases page (card image, Companion, GPL source bundle).

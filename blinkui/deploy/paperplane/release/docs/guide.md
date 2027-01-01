@@ -1,7 +1,7 @@
 # BlinkUI guide (Anbernic RG28XX)
 
 BlinkUI is an unofficial fork of MinUI running on a PaperPlaneOS base: MinUI's simple menu with a fast
-modern system underneath (about 2.5 s from power-on to the menu, HDMI out, and Dreamcast, NAOMI,
+modern system underneath (about 2 seconds from power-on to the menu, HDMI out, and Dreamcast, NAOMI,
 Atomiswave and PSP on top of MinUI's systems). Neither Shaun Inman (MinUI) nor the PaperPlaneOS team made
 or support it: please report problems here, not to them.
 
