@@ -56,5 +56,10 @@ system: [the website](https://blinkui-os.github.io/BlinkUI/#systems) or the
 No games, BIOS files or artwork are included or linked. Several emulators are non-commercial: BlinkUI is
 free and must never be sold.
 
+## How it was made
+BlinkUI is a hobby project by someone who is not a developer by trade. It was built with a lot of help from
+AI (Claude): most commits say so in their "Co-Authored-By" line. Every release is tested on a real RG28XX
+(fresh-card install, each system started) and checked for leaked personal data, but support is best-effort.
+
 ## Credits
 BlinkUI builds on [MinUI](https://github.com/shauninman/MinUI) by Shaun Inman (its original README: [MINUI-README.md](MINUI-README.md)) and [PaperPlaneOS](https://github.com/PaperPlaneOS/paperplane) (GPL-3.0). Emulators by the libretro and core authors: see `CREDITS.txt` and the `LICENSES` folder on the card.
