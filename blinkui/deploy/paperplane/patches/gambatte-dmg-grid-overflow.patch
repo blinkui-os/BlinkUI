@@ -1,0 +1,13 @@
+--- a/libgambatte/libretro/libretro.cpp
++++ b/libgambatte/libretro/libretro.cpp
+@@ -2430,8 +2430,8 @@
+             gb.setDmgPaletteColor(palnum, colornum, rgb32);
+ 			
+ 			if (palnum==0 && colornum==0) {
+-			    char cmd[32];
+-			    sprintf(cmd, "echo %i > /tmp/dmg_grid_color", rgb32);
++			    char cmd[64]; /* BlinkUI: 32 overflowed for 8-digit colours (fortify abort) */
++			    snprintf(cmd, sizeof(cmd), "echo %u > /tmp/dmg_grid_color", rgb32);
+ 			    system(cmd);
+ 			}
+          }

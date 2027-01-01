@@ -55,6 +55,11 @@ PC, write the new image as in step 1, start once, copy them back.
 - No Wi-Fi features, no scraping on the device, no Nintendo DS.
 - Unsupported hobby project: no promises, best-effort answers.
 
+## 6. Problems and building it yourself
+- Report problems as an Issue on the GitHub project page: device, BlinkUI version (first line of `.system/version.txt` on the card),
+  system and game name, what happened. Please do not report them to MinUI or PaperPlaneOS.
+- Build an image yourself: see `blinkui/README.md` in the repository (needs a Linux PC).
+
 ## Credits
 MinUI by Shaun Inman. PaperPlaneOS by its team (GPL-3.0). Emulators by the libretro and core authors.
-Full list and licences: CREDITS.txt on the card and LICENSES in this repository.
+Full list: CREDITS.txt on the card. Licence texts: the LICENSES folder on the card ([here](../LICENSES/README.txt)).

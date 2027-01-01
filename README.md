@@ -1,3 +1,27 @@
+# BlinkUI
+
+**BlinkUI is an unofficial MinUI fork on a PaperPlaneOS base, for the Anbernic RG28XX.** It is not made or
+endorsed by Shaun Inman (MinUI) or the PaperPlaneOS developers: please report problems here, not to them.
+
+MinUI's simple menu on a fast modern system: about 2.5 s to the menu, HDMI out, Dreamcast, NAOMI, Atomiswave
+and PSP, favourites, recently played, collections, a game info screen, TATE mode for vertical arcade games,
+and a PC Companion app that checks your card and fills in game info.
+
+- **Download**: the Releases page (card image, Companion, GPL source bundle).
+- **Guide**: [install, add games, use, update](blinkui/deploy/paperplane/release/docs/guide.md);
+  [which game files to use](blinkui/deploy/paperplane/release/docs/romsets.md);
+  [all features](blinkui/deploy/paperplane/release/docs/features.md);
+  [tested games](blinkui/deploy/paperplane/release/docs/tested-games.md).
+- **Build it yourself / licences**: [blinkui/README.md](blinkui/README.md),
+  [blinkui/docs/RELEASE-licences.md](blinkui/docs/RELEASE-licences.md).
+
+No games, BIOS files or artwork are included or linked. Several emulators are non-commercial: BlinkUI is
+free and must never be sold.
+
+The original MinUI README follows, unchanged, for the code in `workspace/` and `skeleton/`.
+
+---
+
 # MinUI
 
 MinUI is a focused, custom launcher and libretro frontend for [a variety of retro handhelds](#supported-devices).

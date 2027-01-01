@@ -15,9 +15,10 @@ from gameinfo_job import gi
 
 CACHE = os.path.join(gi.CACHE_DIR, "sets")
 DATS = {  # id -> (url, file inside a zip or None)
-    "mame2003plus": ("https://raw.githubusercontent.com/libretro/mame2003-plus-libretro/master/metadata/mame2003-plus-roms.zip",
+    # pinned to the core commits in tools/pp_release_cores.sh: update together
+    "mame2003plus": ("https://raw.githubusercontent.com/libretro/mame2003-plus-libretro/d97e113e5b8ed624716ac837b77d8cc3ff68e96c/metadata/mame2003-plus-roms.zip",
                      "mame2003-plus-roms.xml"),
-    "fbneo": ("https://raw.githubusercontent.com/libretro/FBNeo/master/dats/"
+    "fbneo": ("https://raw.githubusercontent.com/libretro/FBNeo/8b3b3d8b56b079116f2fed320bf9de961234c066/dats/"
               + urllib.parse.quote("FinalBurn Neo (ClrMame Pro XML, Arcade only).dat"), None),
 }
 FOLDER_DAT = {"MAME": "mame2003plus", "FBN": "fbneo", "CPS3": "fbneo"}

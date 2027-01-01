@@ -1,9 +1,9 @@
-Credits and licences (full texts and source links: LICENSES folder and the project page)
+Credits and licences (full texts: LICENSES folder; source links: BLINKUI_REPO_URL)
 
 MinUI by Shaun Inman  https://github.com/shauninman/MinUI  (no licence file; author: "feel free to fork")
   This is an unofficial fork. Problems with it are ours, please do not report them to MinUI.
 PaperPlaneOS  https://github.com/PaperPlaneOS/paperplane  GPL-3.0 (kernel, drivers, base system)
-  Unofficial: PaperPlaneOS does not support this image. Source for the parts we ship: project page.
+  Unofficial: PaperPlaneOS does not support this image. Source for the parts we ship: BLINKUI_REPO_URL (Releases).
 Emulators (libretro cores, each under its own licence; non-commercial ones may never be sold):
   fceumm, gambatte, gpsp, pcsx_rearmed, mednafen_pce_fast, mednafen_vb, mednafen_supafaust, race,
   parallel_n64, flycast, ppsspp, puae: GPL-2.0   pokemini: GPL-3.0   mgba: MPL-2.0   fake-08: MIT

@@ -19,7 +19,8 @@ find $SK/.system -name .keep -delete
 SC=$W/syscores; rm -rf $SC; mkdir -p $SC
 for c in fceumm gambatte gpsp picodrive snes9x2005_plus pcsx_rearmed; do need ${c}_libretro.so; cp $CO/${c}_libretro.so $SC/; done
 # MinUI's version screen (shown while no systems have games) reads "<release>\n<commit>\n"
-printf 'BlinkUI %s\n%s\n' "${BLINKUI_VERSION:-v0.1.0-dev}" "$(cd $MINUI && git rev-parse --short HEAD)" > $SK/.system/version.txt
+# line 1 = "BlinkUI <ver> <device>" (shown on the version screen, read by the Companion); set BLINKUI_VERSION=v0.1.0 for the tagged build
+printf 'BlinkUI %s %s\n%s\n' "${BLINKUI_VERSION:-v0.1.0-dev}" "${BLINKUI_DEVICE:-RG28XX}" "$(cd $MINUI && git rev-parse --short HEAD)" > $SK/.system/version.txt
 
 # 2. Emus paks: MinUI extras (stock scripts), then ours (scripts in the repo); cores beside them
 E=$SK/Emus/$P; mkdir -p $E
@@ -52,4 +53,8 @@ mkdir -p $SK/Bios/DC/dc
 
 # 4. top-level text
 cp $REL/README.txt $REL/CREDITS.txt $SK/ 2>/dev/null || echo "note: README.txt/CREDITS.txt not written yet"
+cp -r $REL/LICENSES $SK/ 2>/dev/null || echo "note: LICENSES folder missing"
+# project page link (BLINKUI_REPO=https://github.com/<owner>/BlinkUI at publish; placeholder left in dev builds)
+sed -i "s|BLINKUI_REPO_URL|${BLINKUI_REPO:-BLINKUI_REPO_URL}|g" $SK/README.txt $SK/CREDITS.txt
+case "${BLINKUI_VERSION:-}" in v*-dev|"") ;; *) grep -q BLINKUI_REPO_URL $SK/README.txt && { echo "BLINKUI_REPO not set for a tagged build"; exit 1; } ;; esac
 echo "release skel: $(find $SK -type f | wc -l) files, $(find $SK/Roms -mindepth 1 -maxdepth 1 -type d | wc -l) Roms folders, $(du -sh $SK | cut -f1)"

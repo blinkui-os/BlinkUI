@@ -26,6 +26,10 @@ okcore() { arm-linux-gnueabihf-nm -D --defined-only "$1" 2>/dev/null | grep -q '
 # MinUI recipe, copied (same layout, so its ../../all paths work) so the fork's tree stays clean
 for d in rg35xx all; do mkdir -p $R/workspace/$d/cores; cp $MINUI/$d/cores/makefile $R/workspace/$d/cores/
   rm -rf $R/workspace/$d/cores/patches; cp -r $MINUI/$d/cores/patches $R/workspace/$d/cores/; done
+CORES_ALL="fceumm gambatte gpsp pcsx_rearmed picodrive snes9x2005_plus mednafen_pce_fast mednafen_vb fake-08 mednafen_supafaust mgba pokemini race"
+# our source patches for stock cores (deploy/paperplane/patches/<core>-*.patch) run after MinUI's own ones
+for c in $CORES_ALL; do for pf in $PATCHES/$c-*.patch; do [ -f "$pf" ] || continue
+  mkdir -p $R/workspace/all/cores/patches/$c; cp "$pf" $R/workspace/all/cores/patches/$c/900-blinkui-$(basename "$pf"); done; done
 sed -i 's|^PROCS = .*|PROCS = -j'"$(nproc)"'|' $R/workspace/all/cores/makefile
 # MinUI pins no commits and its patches date from 2024-12-08: check out each core as it was then
 PIN=${PIN:-2024-12-09}
@@ -70,7 +74,7 @@ fi
 cd $R/workspace/rg35xx/cores
 # platform via UNION_PLATFORM (env), as MinUI's toolchain does: PLATFORM= on the command line would also override
 # the cores' own PLATFORM variable in sub-makes (pcsx_rearmed/picodrive then built without their libretro frontend)
-CORES=${*:-"fceumm gambatte gpsp pcsx_rearmed picodrive snes9x2005_plus mednafen_pce_fast mednafen_vb fake-08 mednafen_supafaust mgba pokemini race"}
+CORES=${*:-$CORES_ALL}
 fail=""
 for c in $CORES; do
   if UNION_PLATFORM=rg35xx nice make CROSS_COMPILE=$R/wrap/arm-pp- $c > $R/$c.log 2>&1; then echo "OK $c"; else echo "FAIL $c (log $R/$c.log)"; fail="$fail $c"; fi

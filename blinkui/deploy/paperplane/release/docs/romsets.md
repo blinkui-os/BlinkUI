@@ -36,10 +36,10 @@ and it tells you what is right, wrong or missing. Worked example at the end.
 ## Arcade: the set version must match the emulator exactly
 Arcade games are zip files named after the game's short name (sf2.zip). A set from a different emulator
 version often fails even if the name is right. Keep each folder to its own set:
-- **Arcade (MAME)** folder: MAME 2003-Plus set. DAT: `metadata/mame2003-plus.xml` in the
-  mame2003-plus-libretro repository at commit {MAME2003_COMMIT}. Samples and hiscore.dat optional.
+- **Arcade (MAME)** folder: MAME 2003-Plus set. DAT: `metadata/mame2003-plus-roms.zip` (an XML DAT inside) in the
+  mame2003-plus-libretro repository at commit d97e113e5b8e. Samples and hiscore.dat optional.
 - **Arcade (FBN)** folder and **Capcom CPS3**: FinalBurn Neo set. DAT: `dats/FinalBurn Neo (ClrMame Pro XML,
-  Arcade only).dat` in the FBNeo repository at commit {FBNEO_COMMIT}. Neo Geo games here also need
+  Arcade only).dat` in the FBNeo repository at commit 8b3b3d8b56b0. Neo Geo games here also need
   neogeo.zip from the same set.
 - **Capcom CPS1**: FB Alpha 0.2.97.29 set. **Capcom CPS2**: FB Alpha 0.2.97.28 set (modern FBNeo CPS2
   sets with .key files do NOT work here: put those in Arcade (FBN) instead).

@@ -1,6 +1,6 @@
 BlinkUI for the Anbernic RG28XX
 An unofficial MinUI fork running on a PaperPlaneOS base. Not made or endorsed by Shaun Inman (MinUI)
-or the PaperPlaneOS team. Full guide and updates: see the project page (link in CREDITS.txt).
+or the PaperPlaneOS team. Full guide and updates: BLINKUI_REPO_URL
 
 Adding games
   Put games in the folder for their system under Roms. Every system has a folder for each regional name
