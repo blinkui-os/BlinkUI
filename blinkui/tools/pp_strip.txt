@@ -1,0 +1,552 @@
+# PaperPlane 0.2.0 files the MinUI image does not use (docs/PLAN-paperplane-hdmi-strip.md step 5).
+# From: device trace reports/pp-used-20261230.txt (menu + GBA, DC, PSP, N64) + NEEDED closure of every
+# kept ELF and the 64-bit cores. tools/pp_minui_image.sh PP_STRIP=1 removes these (files, then empty dirs).
+# Regenerate if the PaperPlane base image changes.
+/usr/bin/retroarch
+/frontend/paperplane/assets/COPYING-CC-BY-4.0.txt
+/frontend/paperplane/assets/ozone/bold.ttf
+/frontend/paperplane/assets/ozone/README.txt
+/frontend/paperplane/assets/ozone/regular.ttf
+/frontend/paperplane/assets/pkg/chinese-fallback-font.ttf
+/frontend/paperplane/assets/pkg/chinese-fallback-font.txt
+/frontend/paperplane/assets/pkg/DejaVuSans.LICENSE.txt
+/frontend/paperplane/assets/pkg/fallback-font.ttf
+/frontend/paperplane/assets/pkg/fallback-font.txt
+/frontend/paperplane/assets/pkg/korean-fallback-font.ttf
+/frontend/paperplane/assets/pkg/korean-fallback-font.txt
+/frontend/paperplane/assets/xmb/monochrome/mplus-1pLICENSE_E.txt
+/frontend/paperplane/assets/xmb/monochrome/png/menu_achievements.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_add.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_check.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_exit.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_frameskip.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_hourglass.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_info.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_pause.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_rewind.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_volume_max.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_volume_med.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_volume_min.png
+/frontend/paperplane/assets/xmb/monochrome/png/menu_volume_mute.png
+/frontend/paperplane/assets/xmb/monochrome/png/resume.png
+/frontend/paperplane/assets/xmb/monochrome/png/retroarch.png
+/frontend/paperplane/assets/xmb/monochrome/README.txt
+/frontend/paperplane/autoconfig/COPYING-retroarch-joypad-autoconfig.txt
+/frontend/paperplane/autoconfig/linuxraw/8BitDo_Pro_3.cfg
+/frontend/paperplane/autoconfig/linuxraw/gpio-keys-gamepad.cfg
+/frontend/paperplane/autoconfig/linuxraw/H700_Gamepad.cfg
+/frontend/paperplane/autoconfig/linuxraw/Nintendo_Switch_Pro_Controller.cfg
+/frontend/paperplane/autoconfig/linuxraw/Sony_DualSense_Wireless_Controller.cfg
+/frontend/paperplane/autoconfig/linuxraw/Sony_DualShock_4_Controller.cfg
+/frontend/paperplane/autoconfig/linuxraw/Xbox_Wireless_Controller.cfg
+/frontend/paperplane/Beetle PCE Fast/Beetle PCE Fast.glslp
+/frontend/paperplane/Beetle WonderSwan/Beetle WonderSwan.glslp
+/frontend/paperplane/bin/pp-raproxy
+/frontend/paperplane/bin/pp-scrape
+/frontend/paperplane/bin/ppthemec
+/frontend/paperplane/cores/fake08_libretro.so
+/frontend/paperplane/cores/fbneo_libretro.so
+/frontend/paperplane/cores/fceumm_libretro.so
+/frontend/paperplane/cores/flycastvl_libretro.so
+/frontend/paperplane/cores/gambatte_libretro.so
+/frontend/paperplane/cores/gpsp_libretro.so
+/frontend/paperplane/cores/handy_libretro.so
+/frontend/paperplane/cores/mednafen_pce_fast_libretro.so
+/frontend/paperplane/cores/mednafen_wswan_libretro.so
+/frontend/paperplane/cores/mgba_libretro.so
+/frontend/paperplane/cores/parallel_n64_libretro.so
+/frontend/paperplane/cores/pcsx_rearmed_libretro.so
+/frontend/paperplane/cores/picodrive_libretro.so
+/frontend/paperplane/cores/pokemini_libretro.so
+/frontend/paperplane/cores/potator_libretro.so
+/frontend/paperplane/cores/ppsspp_libretro.so
+/frontend/paperplane/cores/race_libretro.so
+/frontend/paperplane/cores/snes9x_libretro.so
+/frontend/paperplane/cores/stella_libretro.so
+/frontend/paperplane/fake-08/fake-08.glslp
+/frontend/paperplane/FCEUmm/FCEUmm.glslp
+/frontend/paperplane/FinalBurn Neo/FinalBurn Neo.glslp
+/frontend/paperplane/Flycast/Flycast.glslp
+/frontend/paperplane/fonts/cjk-sc.bin
+/frontend/paperplane/fonts/departure.bin
+/frontend/paperplane/fonts/LICENCE-UbuntuFont.txt
+/frontend/paperplane/fonts/LICENSE-RoundedMplus.txt
+/frontend/paperplane/fonts/OFL-DepartureMono.txt
+/frontend/paperplane/fonts/OFL-NotoSansSC.txt
+/frontend/paperplane/fonts/OFL-Recursive.txt
+/frontend/paperplane/fonts/recursive.bin
+/frontend/paperplane/fonts/rounded.bin
+/frontend/paperplane/fonts/ubuntu-mono-derivative-paperplane.bin
+/frontend/paperplane/Gambatte/Gambatte.glslp
+/frontend/paperplane/gpSP/gpSP.glslp
+/frontend/paperplane/Handy/Handy.glslp
+/frontend/paperplane/lang/es.mo
+/frontend/paperplane/lang/pt.mo
+/frontend/paperplane/lang/zh.mo
+/frontend/paperplane/mGBA/mGBA.glslp
+/frontend/paperplane/NONCOMMERCIAL.txt
+/frontend/paperplane/ParaLLEl N64/ParaLLEl N64.glslp
+/frontend/paperplane/PCSX-ReARMed/PCSX-ReARMed.glslp
+/frontend/paperplane/PicoDrive/PicoDrive.glslp
+/frontend/paperplane/pm-install.py
+/frontend/paperplane/PokeMini/PokeMini.glslp
+/frontend/paperplane/ports-bin/ln
+/frontend/paperplane/Potator/Potator.glslp
+/frontend/paperplane/pp-media
+/frontend/paperplane/pp-menu
+/frontend/paperplane/PPSSPP/PPSSPP.glslp
+/frontend/paperplane/ppsspp-standalone/assets/asciifont_atlas.meta
+/frontend/paperplane/ppsspp-standalone/assets/asciifont_atlas.zim
+/frontend/paperplane/ppsspp-standalone/assets/cheats.json
+/frontend/paperplane/ppsspp-standalone/assets/font_atlas.meta
+/frontend/paperplane/ppsspp-standalone/assets/font_atlas.zim
+/frontend/paperplane/ppsspp-standalone/assets/Inconsolata-Regular.ttf
+/frontend/paperplane/ppsspp-standalone/assets/mime/ppsspp.xml
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_Condensed-Bold.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_Condensed-Italic.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_Condensed-Light.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_Condensed-Regular.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_SemiCondensed-Bold.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_SemiCondensed-Italic.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_SemiCondensed-Light.ttf
+/frontend/paperplane/ppsspp-standalone/assets/Roboto_SemiCondensed-Regular.ttf
+/frontend/paperplane/ppsspp-standalone/assets/sfx_achievement_unlocked.wav
+/frontend/paperplane/ppsspp-standalone/assets/sfx_back.wav
+/frontend/paperplane/ppsspp-standalone/assets/sfx_confirm.wav
+/frontend/paperplane/ppsspp-standalone/assets/sfx_leaderbord_submitted.wav
+/frontend/paperplane/ppsspp-standalone/assets/sfx_select.wav
+/frontend/paperplane/ppsspp-standalone/assets/sfx_toggle_off.wav
+/frontend/paperplane/ppsspp-standalone/assets/sfx_toggle_on.wav
+/frontend/paperplane/ppsspp-standalone/assets/shaders/4xhqglsl.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/4xhqglsl.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/5xBR.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/5xBR-lv2.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/5xBR.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/aacolor.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/aacolor.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/bloom.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/bloomnoblur.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/cartoon.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/cartoon.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/colorcorrection.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/crt.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/defaultshaders.ini
+/frontend/paperplane/ppsspp-standalone/assets/shaders/fakereflections.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/fsr_easu.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/fsr_rcas.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/fxaa.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/fxaa.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/GaussianDownscale.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/naturalA.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/naturalA.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/natural.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/natural.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/persistence.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/psp_color.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/scanlines.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/sharpen.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/smiley_16x16_rgba.bin
+/frontend/paperplane/ppsspp-standalone/assets/shaders/smiley.py
+/frontend/paperplane/ppsspp-standalone/assets/shaders/stereo_red_blue.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/stereo_sbs.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_2xbrz.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_4xbrz.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_mmpx_adv.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_mmpx.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_2x_single.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_4x_single.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_mp_cshift_2x.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_mp_cshift_4x.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_mp_nns16_pass1_buffer.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_mp_nns16_pass1_image.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_nnedi3_mp_nns16_pass2.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_smiley_2x.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_spline36_2x.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/tex_spline36_4x.csh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/upscale_bicubic.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/upscale_bicubic.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/upscale_sharp_bilinear.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/upscale_sharp_bilinear.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/upscale_spline36.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/upscale_spline36.vsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/videoAA.fsh
+/frontend/paperplane/ppsspp-standalone/assets/shaders/vignette.fsh
+/frontend/paperplane/ppsspp-standalone/assets/themes/1995.ini
+/frontend/paperplane/ppsspp-standalone/assets/themes/alpine.ini
+/frontend/paperplane/ppsspp-standalone/assets/themes/defaultthemes.ini
+/frontend/paperplane/ppsspp-standalone/assets/themes/slateforest.ini
+/frontend/paperplane/ppsspp-standalone/assets/themes/strawberry.ini
+/frontend/paperplane/ppsspp-standalone/assets/themes/vinewood.ini
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/bg.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/buttons.svg
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/drop_shadow.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/icon_gold.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/icon.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/images.svg
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/psp_display.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/retroachievements_logo.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/stick_line.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/stick.png
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/svg_sources.txt
+/frontend/paperplane/ppsspp-standalone/assets/ui_images/xmb_icon.png
+/frontend/paperplane/ppsspp-standalone/LICENSE-nanosvg.txt
+/frontend/paperplane/ppsspp-standalone/LICENSE-SDL3.txt
+/frontend/paperplane/ppsspp-standalone/LICENSE.TXT
+/frontend/paperplane/ppsspp-standalone/PPSSPPSDL
+/frontend/paperplane/RACE/RACE.glslp
+/frontend/paperplane/retroarch
+/frontend/paperplane/retroarch.cfg
+/frontend/paperplane/retroarch-defaults.cfg
+/frontend/paperplane/retroarch-ports.cfg
+/frontend/paperplane/retroarch-protected.cfg
+/frontend/paperplane/run-ppsspp.sh
+/frontend/paperplane/shaders/interpolation/shaders/sharp-bilinear-simple.glsl
+/frontend/paperplane/shaders/interpolation/sharp-bilinear-simple.glslp
+/frontend/paperplane/shaders/paperplane-default.glslp
+/frontend/paperplane/Snes9x/Snes9x.glslp
+/frontend/paperplane/start.sh
+/frontend/paperplane/Stella/Stella.glslp
+/frontend/paperplane/system/fbneo/hiscore.dat
+/frontend/paperplane/system/fbneo/names.txt
+/frontend/paperplane/system/PPSSPP/adhoc-servers.json
+/frontend/paperplane/system/PPSSPP/compat.ini
+/frontend/paperplane/system/PPSSPP/flash0/font/jpn0.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/kr0.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn0.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn10.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn11.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn12.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn13.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn14.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn15.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn1.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn2.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn3.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn4.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn5.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn6.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn7.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn8.pgf
+/frontend/paperplane/system/PPSSPP/flash0/font/ltn9.pgf
+/frontend/paperplane/system/PPSSPP/infra-dns.json
+/frontend/paperplane/system/PPSSPP/knownfuncs.ini
+/frontend/paperplane/system/PPSSPP/lang/ar_AE.ini
+/frontend/paperplane/system/PPSSPP/lang/az_AZ.ini
+/frontend/paperplane/system/PPSSPP/lang/be_BY.ini
+/frontend/paperplane/system/PPSSPP/lang/bg_BG.ini
+/frontend/paperplane/system/PPSSPP/lang/ca_ES.ini
+/frontend/paperplane/system/PPSSPP/lang/cz_CZ.ini
+/frontend/paperplane/system/PPSSPP/lang/da_DK.ini
+/frontend/paperplane/system/PPSSPP/lang/de_DE.ini
+/frontend/paperplane/system/PPSSPP/lang/dr_ID.ini
+/frontend/paperplane/system/PPSSPP/lang/en_US.ini
+/frontend/paperplane/system/PPSSPP/lang/es_ES.ini
+/frontend/paperplane/system/PPSSPP/lang/es_LA.ini
+/frontend/paperplane/system/PPSSPP/lang/fa_IR.ini
+/frontend/paperplane/system/PPSSPP/lang/fi_FI.ini
+/frontend/paperplane/system/PPSSPP/lang/fr_FR.ini
+/frontend/paperplane/system/PPSSPP/lang/gl_ES.ini
+/frontend/paperplane/system/PPSSPP/lang/gr_EL.ini
+/frontend/paperplane/system/PPSSPP/lang/he_IL.ini
+/frontend/paperplane/system/PPSSPP/lang/hr_HR.ini
+/frontend/paperplane/system/PPSSPP/lang/hu_HU.ini
+/frontend/paperplane/system/PPSSPP/lang/id_ID.ini
+/frontend/paperplane/system/PPSSPP/lang/it_IT.ini
+/frontend/paperplane/system/PPSSPP/lang/ja_JP.ini
+/frontend/paperplane/system/PPSSPP/lang/jv_ID.ini
+/frontend/paperplane/system/PPSSPP/lang/km_KH.ini
+/frontend/paperplane/system/PPSSPP/lang/ko_KR.ini
+/frontend/paperplane/system/PPSSPP/lang/ku_SO.ini
+/frontend/paperplane/system/PPSSPP/lang/lo_LA.ini
+/frontend/paperplane/system/PPSSPP/lang/lt-LT.ini
+/frontend/paperplane/system/PPSSPP/lang/ms_MY.ini
+/frontend/paperplane/system/PPSSPP/lang/nl_NL.ini
+/frontend/paperplane/system/PPSSPP/lang/nn_NO.ini
+/frontend/paperplane/system/PPSSPP/lang/no_NO.ini
+/frontend/paperplane/system/PPSSPP/lang/pl_PL.ini
+/frontend/paperplane/system/PPSSPP/lang/pt_BR.ini
+/frontend/paperplane/system/PPSSPP/lang/pt_PT.ini
+/frontend/paperplane/system/PPSSPP/lang/README.md
+/frontend/paperplane/system/PPSSPP/langregion.ini
+/frontend/paperplane/system/PPSSPP/lang/ro_RO.ini
+/frontend/paperplane/system/PPSSPP/lang/ru_RU.ini
+/frontend/paperplane/system/PPSSPP/lang/sv_SE.ini
+/frontend/paperplane/system/PPSSPP/lang/tg_PH.ini
+/frontend/paperplane/system/PPSSPP/lang/th_TH.ini
+/frontend/paperplane/system/PPSSPP/lang/tr_TR.ini
+/frontend/paperplane/system/PPSSPP/lang/uk_UA.ini
+/frontend/paperplane/system/PPSSPP/lang/vi_VN.ini
+/frontend/paperplane/system/PPSSPP/lang/zh_CN.ini
+/frontend/paperplane/system/PPSSPP/lang/zh_TW.ini
+/frontend/paperplane/system/PPSSPP/LICENSE.TXT
+/frontend/paperplane/system/PPSSPP/ppge_atlas.meta
+/frontend/paperplane/system/PPSSPP/ppge_atlas.zim
+/frontend/paperplane/system/PPSSPP/redump.csv
+/frontend/paperplane/theme-previews/640x480.pack
+/frontend/paperplane/themes/art-book-next/1024x768.pack
+/frontend/paperplane/themes/art-book-next/640x480.pack
+/frontend/paperplane/themes/art-book-next/720x480.pack
+/frontend/paperplane/themes/art-book-next/720x540.pack
+/frontend/paperplane/themes/art-book-next/720x720.pack
+/frontend/paperplane/themes/art-book-next/960x720.pack
+/frontend/paperplane/themes/art-book-next/OFL-ChangaOne.txt
+/frontend/paperplane/themes/art-book-next/OFL-Mulish.txt
+/frontend/paperplane/themes/art-book-next/OFL-NotoSansSC.txt
+/frontend/paperplane/themes/art-book-next/README.txt
+/frontend/paperplane/themes/art-book-next/theme.txt
+/frontend/paperplane/themes/cart/1024x768.pack
+/frontend/paperplane/themes/cart/640x480.pack
+/frontend/paperplane/themes/cart/720x480.pack
+/frontend/paperplane/themes/cart/720x540.pack
+/frontend/paperplane/themes/cart/720x720.pack
+/frontend/paperplane/themes/cart/960x720.pack
+/frontend/paperplane/themes/cart/OFL-ChangaOne.txt
+/frontend/paperplane/themes/cart/OFL-NotoSansSC.txt
+/frontend/paperplane/themes/cart/README.txt
+/frontend/paperplane/themes/cart/theme.txt
+/frontend/paperplane/themes/pixel/1024x768.pack
+/frontend/paperplane/themes/pixel/640x480.pack
+/frontend/paperplane/themes/pixel/720x480.pack
+/frontend/paperplane/themes/pixel/720x540.pack
+/frontend/paperplane/themes/pixel/720x720.pack
+/frontend/paperplane/themes/pixel/960x720.pack
+/frontend/paperplane/themes/pixel/OFL-Jersey10.txt
+/frontend/paperplane/themes/pixel/OFL-NotoSansSC.txt
+/frontend/paperplane/themes/pixel/OFL-VT323.txt
+/frontend/paperplane/themes/pixel/README.txt
+/frontend/paperplane/themes/pixel/theme.txt
+/frontend/paperplane/themes/strings.txt
+/usr/lib/aarch64-linux-gnu/libass.so.9
+/usr/lib/aarch64-linux-gnu/libass.so.9.3.1
+/usr/lib/aarch64-linux-gnu/libasyncns.so.0
+/usr/lib/aarch64-linux-gnu/libasyncns.so.0.3.1
+/usr/lib/aarch64-linux-gnu/libatomic.so.1
+/usr/lib/aarch64-linux-gnu/libatomic.so.1.2.0
+/usr/lib/aarch64-linux-gnu/libavahi-client.so.3
+/usr/lib/aarch64-linux-gnu/libavahi-client.so.3.2.9
+/usr/lib/aarch64-linux-gnu/libavahi-common.so.3
+/usr/lib/aarch64-linux-gnu/libavahi-common.so.3.5.4
+/usr/lib/aarch64-linux-gnu/libavcodec.so.58
+/usr/lib/aarch64-linux-gnu/libavcodec.so.58.91.100
+/usr/lib/aarch64-linux-gnu/libavformat.so.58
+/usr/lib/aarch64-linux-gnu/libavformat.so.58.45.100
+/usr/lib/aarch64-linux-gnu/libavutil.so.56
+/usr/lib/aarch64-linux-gnu/libavutil.so.56.51.100
+/usr/lib/aarch64-linux-gnu/libbluray.so.2
+/usr/lib/aarch64-linux-gnu/libbluray.so.2.4.3
+/usr/lib/aarch64-linux-gnu/libbsd.so.0
+/usr/lib/aarch64-linux-gnu/libbsd.so.0.12.2
+/usr/lib/aarch64-linux-gnu/libcairo.so.2
+/usr/lib/aarch64-linux-gnu/libcairo.so.2.11804.4
+/usr/lib/aarch64-linux-gnu/libchromaprint.so.1
+/usr/lib/aarch64-linux-gnu/libchromaprint.so.1.5.1
+/usr/lib/aarch64-linux-gnu/libdl.so.2
+/usr/lib/aarch64-linux-gnu/libevdev.so.2
+/usr/lib/aarch64-linux-gnu/libevdev.so.2.3.0
+/usr/lib/aarch64-linux-gnu/libFLAC.so.14
+/usr/lib/aarch64-linux-gnu/libFLAC.so.14.0.0
+/usr/lib/aarch64-linux-gnu/libfluidsynth.so.3
+/usr/lib/aarch64-linux-gnu/libfluidsynth.so.3.3.4
+/usr/lib/aarch64-linux-gnu/libfontconfig.so.1
+/usr/lib/aarch64-linux-gnu/libfontconfig.so.1.12.1
+/usr/lib/aarch64-linux-gnu/libfreetype.so.6
+/usr/lib/aarch64-linux-gnu/libfreetype.so.6.20.2
+/usr/lib/aarch64-linux-gnu/libfribidi.so.0
+/usr/lib/aarch64-linux-gnu/libfribidi.so.0.4.0
+/usr/lib/aarch64-linux-gnu/libgcrypt.so.20
+/usr/lib/aarch64-linux-gnu/libgcrypt.so.20.5.0
+/usr/lib/aarch64-linux-gnu/libGLESv1_CM.so.1
+/usr/lib/aarch64-linux-gnu/libGLESv1_CM.so.1.2.0
+/usr/lib/aarch64-linux-gnu/libglib-2.0.so.0
+/usr/lib/aarch64-linux-gnu/libglib-2.0.so.0.8400.4
+/usr/lib/aarch64-linux-gnu/libGL.so.1
+/usr/lib/aarch64-linux-gnu/libGL.so.1.7.0
+/usr/lib/aarch64-linux-gnu/libGLX.so.0
+/usr/lib/aarch64-linux-gnu/libGLX.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libgme.so.0
+/usr/lib/aarch64-linux-gnu/libgme.so.0.6.3
+/usr/lib/aarch64-linux-gnu/libgmodule-2.0.so.0
+/usr/lib/aarch64-linux-gnu/libgmodule-2.0.so.0.8400.4
+/usr/lib/aarch64-linux-gnu/libgobject-2.0.so.0
+/usr/lib/aarch64-linux-gnu/libgobject-2.0.so.0.8400.4
+/usr/lib/aarch64-linux-gnu/libgomp.so.1
+/usr/lib/aarch64-linux-gnu/libgomp.so.1.0.0
+/usr/lib/aarch64-linux-gnu/libgpg-error.so.0
+/usr/lib/aarch64-linux-gnu/libgpg-error.so.0.38.0
+/usr/lib/aarch64-linux-gnu/libgraphite2.so.3
+/usr/lib/aarch64-linux-gnu/libgraphite2.so.3.2.1
+/usr/lib/aarch64-linux-gnu/libgsm.so.1
+/usr/lib/aarch64-linux-gnu/libgsm.so.1.0.19
+/usr/lib/aarch64-linux-gnu/libharfbuzz.so.0
+/usr/lib/aarch64-linux-gnu/libharfbuzz.so.0.61020.0
+/usr/lib/aarch64-linux-gnu/libicudata.so.63
+/usr/lib/aarch64-linux-gnu/libicudata.so.63.1
+/usr/lib/aarch64-linux-gnu/libjpeg.so.8
+/usr/lib/aarch64-linux-gnu/libjpeg.so.8.2.2
+/usr/lib/aarch64-linux-gnu/libmd.so.0
+/usr/lib/aarch64-linux-gnu/libmd.so.0.1.0
+/usr/lib/aarch64-linux-gnu/libmodplug.so.1
+/usr/lib/aarch64-linux-gnu/libmodplug.so.1.0.0
+/usr/lib/aarch64-linux-gnu/libmp3lame.so.0
+/usr/lib/aarch64-linux-gnu/libmp3lame.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libmpg123.so.0
+/usr/lib/aarch64-linux-gnu/libmpg123.so.0.48.3
+/usr/lib/aarch64-linux-gnu/libmvec.so.1
+/usr/lib/aarch64-linux-gnu/libnuma.so.1
+/usr/lib/aarch64-linux-gnu/libnuma.so.1.0.0
+/usr/lib/aarch64-linux-gnu/libogg.so.0
+/usr/lib/aarch64-linux-gnu/libogg.so.0.8.5
+/usr/lib/aarch64-linux-gnu/libopenal.so.1
+/usr/lib/aarch64-linux-gnu/libopenal.so.1.24.2
+/usr/lib/aarch64-linux-gnu/libOpenGL.so.0
+/usr/lib/aarch64-linux-gnu/libOpenGL.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libopenjp2.so.2.5.3
+/usr/lib/aarch64-linux-gnu/libopenjp2.so.7
+/usr/lib/aarch64-linux-gnu/libopenmpt.so.0
+/usr/lib/aarch64-linux-gnu/libopenmpt.so.0.4.4
+/usr/lib/aarch64-linux-gnu/libopus.so.0
+/usr/lib/aarch64-linux-gnu/libopus.so.0.10.1
+/usr/lib/aarch64-linux-gnu/libpcre2-8.so.0
+/usr/lib/aarch64-linux-gnu/libpcre2-8.so.0.14.0
+/usr/lib/aarch64-linux-gnu/libphysfs.so.1
+/usr/lib/aarch64-linux-gnu/libphysfs.so.3.0.2
+/usr/lib/aarch64-linux-gnu/libpixman-1.so.0
+/usr/lib/aarch64-linux-gnu/libpixman-1.so.0.44.0
+/usr/lib/aarch64-linux-gnu/libpthread.so.0
+/usr/lib/aarch64-linux-gnu/libpulse-simple.so.0
+/usr/lib/aarch64-linux-gnu/libpulse-simple.so.0.1.1
+/usr/lib/aarch64-linux-gnu/libpulse.so.0
+/usr/lib/aarch64-linux-gnu/libpulse.so.0.24.3
+/usr/lib/aarch64-linux-gnu/librt.so.1
+/usr/lib/aarch64-linux-gnu/libSDL2_mixer-2.0.so.0
+/usr/lib/aarch64-linux-gnu/libSDL2_mixer-2.0.so.0.800.1
+/usr/lib/aarch64-linux-gnu/libSDL2_net-2.0.so.0
+/usr/lib/aarch64-linux-gnu/libSDL2_net-2.0.so.0.200.0
+/usr/lib/aarch64-linux-gnu/libsharpyuv.so.0
+/usr/lib/aarch64-linux-gnu/libsharpyuv.so.0.1.1
+/usr/lib/aarch64-linux-gnu/libshine.so.3
+/usr/lib/aarch64-linux-gnu/libshine.so.3.0.1
+/usr/lib/aarch64-linux-gnu/libsnappy.so.1
+/usr/lib/aarch64-linux-gnu/libsnappy.so.1.2.2
+/usr/lib/aarch64-linux-gnu/libsndfile.so.1
+/usr/lib/aarch64-linux-gnu/libsndfile.so.1.0.37
+/usr/lib/aarch64-linux-gnu/libsndio.so.7
+/usr/lib/aarch64-linux-gnu/libsndio.so.7.0
+/usr/lib/aarch64-linux-gnu/libsndio.so.7.3
+/usr/lib/aarch64-linux-gnu/libsoxr.so.0
+/usr/lib/aarch64-linux-gnu/libsoxr.so.0.1.2
+/usr/lib/aarch64-linux-gnu/libspeex.so.1
+/usr/lib/aarch64-linux-gnu/libspeex.so.1.5.2
+/usr/lib/aarch64-linux-gnu/libswscale.so.5
+/usr/lib/aarch64-linux-gnu/libswscale.so.5.7.100
+/usr/lib/aarch64-linux-gnu/libtwolame.so.0
+/usr/lib/aarch64-linux-gnu/libtwolame.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libudfread.so.0
+/usr/lib/aarch64-linux-gnu/libudfread.so.0.1.0
+/usr/lib/aarch64-linux-gnu/libunibreak.so.6
+/usr/lib/aarch64-linux-gnu/libunibreak.so.6.0.1
+/usr/lib/aarch64-linux-gnu/libutil.so.1
+/usr/lib/aarch64-linux-gnu/libva-drm.so.2
+/usr/lib/aarch64-linux-gnu/libva-drm.so.2.2200.0
+/usr/lib/aarch64-linux-gnu/libva.so.2
+/usr/lib/aarch64-linux-gnu/libva.so.2.2200.0
+/usr/lib/aarch64-linux-gnu/libva-x11.so.2
+/usr/lib/aarch64-linux-gnu/libva-x11.so.2.2200.0
+/usr/lib/aarch64-linux-gnu/libvdpau.so.1
+/usr/lib/aarch64-linux-gnu/libvdpau.so.1.0.0
+/usr/lib/aarch64-linux-gnu/libvorbisenc.so.2
+/usr/lib/aarch64-linux-gnu/libvorbisenc.so.2.0.12
+/usr/lib/aarch64-linux-gnu/libvorbisfile.so.3
+/usr/lib/aarch64-linux-gnu/libvorbisfile.so.3.3.8
+/usr/lib/aarch64-linux-gnu/libvorbis.so.0
+/usr/lib/aarch64-linux-gnu/libvorbis.so.0.4.9
+/usr/lib/aarch64-linux-gnu/libwebpmux.so.3
+/usr/lib/aarch64-linux-gnu/libwebpmux.so.3.1.1
+/usr/lib/aarch64-linux-gnu/libwebp.so.7
+/usr/lib/aarch64-linux-gnu/libwebp.so.7.1.10
+/usr/lib/aarch64-linux-gnu/libX11.so.6
+/usr/lib/aarch64-linux-gnu/libX11.so.6.4.0
+/usr/lib/aarch64-linux-gnu/libX11-xcb.so.1
+/usr/lib/aarch64-linux-gnu/libX11-xcb.so.1.0.0
+/usr/lib/aarch64-linux-gnu/libXau.so.6
+/usr/lib/aarch64-linux-gnu/libXau.so.6.0.0
+/usr/lib/aarch64-linux-gnu/libxcb-dri3.so.0
+/usr/lib/aarch64-linux-gnu/libxcb-dri3.so.0.1.0
+/usr/lib/aarch64-linux-gnu/libxcb-render.so.0
+/usr/lib/aarch64-linux-gnu/libxcb-render.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libxcb-shm.so.0
+/usr/lib/aarch64-linux-gnu/libxcb-shm.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libxcb.so.1
+/usr/lib/aarch64-linux-gnu/libxcb.so.1.1.0
+/usr/lib/aarch64-linux-gnu/libXdmcp.so.6
+/usr/lib/aarch64-linux-gnu/libXdmcp.so.6.0.0
+/usr/lib/aarch64-linux-gnu/libXext.so.6
+/usr/lib/aarch64-linux-gnu/libXext.so.6.4.0
+/usr/lib/aarch64-linux-gnu/libXfixes.so.3
+/usr/lib/aarch64-linux-gnu/libXfixes.so.3.1.0
+/usr/lib/aarch64-linux-gnu/libxml2.so.2
+/usr/lib/aarch64-linux-gnu/libxml2.so.2.9.14
+/usr/lib/aarch64-linux-gnu/libXrender.so.1
+/usr/lib/aarch64-linux-gnu/libXrender.so.1.3.0
+/usr/lib/aarch64-linux-gnu/libxvidcore.so.4
+/usr/lib/aarch64-linux-gnu/libxvidcore.so.4.3
+/usr/lib/aarch64-linux-gnu/libzvbi-chains.so.0
+/usr/lib/aarch64-linux-gnu/libzvbi-chains.so.0.0.0
+/usr/lib/aarch64-linux-gnu/libzvbi.so.0
+/usr/lib/aarch64-linux-gnu/libzvbi.so.0.13.2
+/usr/lib/aarch64-linux-gnu/pulseaudio/libpulsecommon-17.0.so
+# directories (removed after the files, deepest first)
+dir /frontend/paperplane/themes/pixel
+dir /frontend/paperplane/themes/cart
+dir /frontend/paperplane/themes/art-book-next
+dir /frontend/paperplane/themes
+dir /frontend/paperplane/theme-previews
+dir /frontend/paperplane/system/PPSSPP/lang
+dir /frontend/paperplane/system/PPSSPP/flash0/font
+dir /frontend/paperplane/system/PPSSPP/flash0
+dir /frontend/paperplane/system/PPSSPP
+dir /frontend/paperplane/system/fbneo
+dir /frontend/paperplane/system
+dir /frontend/paperplane/Stella
+dir /frontend/paperplane/Snes9x
+dir /frontend/paperplane/shaders/interpolation/shaders
+dir /frontend/paperplane/shaders/interpolation
+dir /frontend/paperplane/shaders
+dir /frontend/paperplane/RACE
+dir /frontend/paperplane/ppsspp-standalone/assets/ui_images
+dir /frontend/paperplane/ppsspp-standalone/assets/themes
+dir /frontend/paperplane/ppsspp-standalone/assets/shaders
+dir /frontend/paperplane/ppsspp-standalone/assets/mime
+dir /frontend/paperplane/ppsspp-standalone/assets
+dir /frontend/paperplane/ppsspp-standalone
+dir /frontend/paperplane/PPSSPP
+dir /frontend/paperplane/Potator
+dir /frontend/paperplane/ports-bin
+dir /frontend/paperplane/PokeMini
+dir /frontend/paperplane/PicoDrive
+dir /frontend/paperplane/PCSX-ReARMed
+dir /frontend/paperplane/ParaLLEl N64
+dir /frontend/paperplane/mGBA
+dir /frontend/paperplane/lang
+dir /frontend/paperplane/Handy
+dir /frontend/paperplane/gpSP
+dir /frontend/paperplane/Gambatte
+dir /frontend/paperplane/fonts
+dir /frontend/paperplane/Flycast
+dir /frontend/paperplane/FinalBurn Neo
+dir /frontend/paperplane/FCEUmm
+dir /frontend/paperplane/fake-08
+dir /frontend/paperplane/cores
+dir /frontend/paperplane/bin
+dir /frontend/paperplane/Beetle WonderSwan
+dir /frontend/paperplane/Beetle PCE Fast
+dir /frontend/paperplane/autoconfig/linuxraw
+dir /frontend/paperplane/autoconfig
+dir /frontend/paperplane/assets/xmb/monochrome/png
+dir /frontend/paperplane/assets/xmb/monochrome
+dir /frontend/paperplane/assets/xmb
+dir /frontend/paperplane/assets/pkg
+dir /frontend/paperplane/assets/ozone
+dir /frontend/paperplane/assets
+dir /frontend/paperplane
+dir /usr/lib/aarch64-linux-gnu/pulseaudio

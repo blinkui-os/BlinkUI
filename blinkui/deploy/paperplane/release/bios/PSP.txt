@@ -1,0 +1,1 @@
+Nothing needed: the PSP emulator's own files are already in Bios/PSP/PPSSPP. Do not delete that folder.

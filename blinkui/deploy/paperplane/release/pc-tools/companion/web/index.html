@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlinkUI Companion</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="blink"></span>BlinkUI <b>Companion</b></div>
+  <div class="cardpill" id="cardpill">No card</div>
+</header>
+<div class="wrap">
+  <nav class="rail" id="rail">
+    <button data-screen="card" class="on">Card</button>
+    <button data-screen="sets">Sets</button>
+    <button data-screen="info">Game info</button>
+    <button data-screen="collections">Collections</button>
+    <button data-screen="update">Update</button>
+    <button data-screen="guide">Guide</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<footer class="foot">Unofficial MinUI fork on a PaperPlaneOS base. Runs on this PC only. <span id="ver"></span></footer>
+<script src="png.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

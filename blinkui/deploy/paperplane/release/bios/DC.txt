@@ -1,0 +1,6 @@
+Dreamcast, NAOMI and Atomiswave BIOS (required) all go in the dc folder inside this one: Bios/DC/dc/
+  dc_boot.bin  md5 e10c53c2f8b90bab96ead2d368858623  (Dreamcast)
+  dc_flash.bin  (Dreamcast, optional; made on first run if missing)
+  naomi.zip     (NAOMI BIOS set, from the same MAME version as your NAOMI games, see the romset guide)
+  awbios.zip    (Atomiswave BIOS set, same MAME version as your Atomiswave games)
+NAOMI and Atomiswave read their BIOS from here too, not from Bios/NAOMI or Bios/AW.

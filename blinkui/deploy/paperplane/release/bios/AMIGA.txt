@@ -1,0 +1,3 @@
+Amiga Kickstart ROMs (required for most games). Put here, exact names:
+  kick34005.A500   md5 82a21c1890cae844b3df741f2762d48d  (Kickstart 1.3, A500)
+  kick40068.A1200  md5 646773759326fbac3b2311fd8c8793ee  (Kickstart 3.1, A1200)

@@ -1,0 +1,2 @@
+Pokemon Mini BIOS (optional). Put here, exact name:
+  bios.min  md5 1e4fb124a3a886865acb574f388c803d

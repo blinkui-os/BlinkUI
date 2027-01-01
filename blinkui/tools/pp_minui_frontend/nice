@@ -1,0 +1,11 @@
+#!/bin/sh
+# nice for PaperPlane (busybox there has renice but no nice). Paks run: nice -20 minarch.elf ...
+n=10
+case "$1" in
+    -n) n=$2; shift 2 ;;
+    -n*) n=${1#-n}; shift ;;
+    --adjustment=*) n=${1#*=}; shift ;;
+    -[0-9]*|--[0-9]*) n=${1#-}; shift ;;
+esac
+renice -n "$n" -p $$ >/dev/null 2>&1
+exec "$@"

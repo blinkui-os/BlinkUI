@@ -1,0 +1,2 @@
+Neo Geo BIOS (required): neogeo.zip, here (Bios/NG) or beside your Neo Geo games.
+It must come from the same set version as the games (see the romset guide).

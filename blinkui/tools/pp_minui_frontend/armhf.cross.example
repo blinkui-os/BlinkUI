@@ -1,0 +1,19 @@
+[binaries]
+c = ['arm-linux-gnueabihf-gcc', '--sysroot=/path/to/pp-minui/sysroot', '-nostdinc', '-isystem', '/usr/lib/gcc-cross/arm-linux-gnueabihf/15/include', '-isystem', '/path/to/pp-minui/sysroot/usr/include/arm-linux-gnueabihf', '-isystem', '/path/to/pp-minui/sysroot/usr/include']
+cpp = ['arm-linux-gnueabihf-g++', '--sysroot=/path/to/pp-minui/sysroot', '-nostdinc', '-isystem', '/usr/arm-linux-gnueabihf/include/c++/15', '-isystem', '/usr/arm-linux-gnueabihf/include/c++/15/arm-linux-gnueabihf', '-isystem', '/usr/arm-linux-gnueabihf/include/c++/15/backward', '-isystem', '/usr/lib/gcc-cross/arm-linux-gnueabihf/15/include', '-isystem', '/path/to/pp-minui/sysroot/usr/include/arm-linux-gnueabihf', '-isystem', '/path/to/pp-minui/sysroot/usr/include']
+ar = 'arm-linux-gnueabihf-ar'
+strip = 'arm-linux-gnueabihf-strip'
+pkg-config = 'pkg-config'
+[properties]
+sys_root = '/path/to/pp-minui/sysroot'
+pkg_config_libdir = '/path/to/pp-minui/sysroot/usr/lib/arm-linux-gnueabihf/pkgconfig:/path/to/pp-minui/sysroot/usr/share/pkgconfig'
+[built-in options]
+c_args = ['-mcpu=cortex-a53', '-mfpu=neon-fp-armv8', '-mfloat-abi=hard']
+cpp_args = ['-mcpu=cortex-a53', '-mfpu=neon-fp-armv8', '-mfloat-abi=hard']
+c_link_args = ['-L/path/to/pp-minui/sysroot/usr/lib/arm-linux-gnueabihf', '-L/path/to/pp-minui/sysroot/lib/arm-linux-gnueabihf']
+cpp_link_args = ['-L/path/to/pp-minui/sysroot/usr/lib/arm-linux-gnueabihf', '-L/path/to/pp-minui/sysroot/lib/arm-linux-gnueabihf', '-static-libstdc++']
+[host_machine]
+system = 'linux'
+cpu_family = 'arm'
+cpu = 'cortex-a53'
+endian = 'little'

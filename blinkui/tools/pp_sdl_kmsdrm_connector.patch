@@ -1,0 +1,59 @@
+--- a/src/video/kmsdrm/SDL_kmsdrmvideo.c	2026-12-30 09:46:30.052705273 +0000
++++ b/src/video/kmsdrm/SDL_kmsdrmvideo.c	2026-12-30 09:46:30.068705172 +0000
+@@ -932,6 +932,23 @@
+    connecter connector we find.
+    This is to be called early, in VideoInit(), because it gets us
+    the videomode information, which SDL needs immediately after VideoInit(). */
++/* BlinkUI: connector name as the kernel's sysfs gives it (card0-<name>), for SDL_KMSDRM_CONNECTOR */
++static SDL_bool KMSDRM_ConnectorIs(drmModeConnector *c, const char *want)
++{
++    const char *t;
++    char name[32];
++    switch (c->connector_type) {
++    case DRM_MODE_CONNECTOR_HDMIA: t = "HDMI-A"; break;
++    case DRM_MODE_CONNECTOR_HDMIB: t = "HDMI-B"; break;
++    case DRM_MODE_CONNECTOR_DSI: t = "DSI"; break;
++    case DRM_MODE_CONNECTOR_DPI: t = "DPI"; break;
++    case DRM_MODE_CONNECTOR_DisplayPort: t = "DP"; break;
++    default: t = "Unknown"; break;
++    }
++    SDL_snprintf(name, sizeof(name), "%s-%u", t, c->connector_type_id);
++    return SDL_strcmp(name, want) == 0 ? SDL_TRUE : SDL_FALSE;
++}
++
+ static int KMSDRM_InitDisplays(_THIS)
+ {
+ 
+@@ -963,6 +980,20 @@
+         goto cleanup;
+     }
+ 
++    /* BlinkUI (PaperPlane): SDL_KMSDRM_CONNECTOR=<name> (e.g. HDMI-A-1) uses only that connector
++       when it is connected, as PaperPlane's own SDL does; otherwise every connected one, as upstream. */
++    const char *want = SDL_getenv("SDL_KMSDRM_CONNECTOR");
++    SDL_bool only_wanted = SDL_FALSE;
++    if (want && *want) {
++        for (i = 0; i < resources->count_connectors; i++) {
++            drmModeConnector *c = KMSDRM_drmModeGetConnector(viddata->drm_fd, resources->connectors[i]);
++            if (!c) continue;
++            if (c->connection == DRM_MODE_CONNECTED && c->count_modes && KMSDRM_ConnectorIs(c, want)) only_wanted = SDL_TRUE;
++            KMSDRM_drmModeFreeConnector(c);
++        }
++        if (!only_wanted) SDL_LogWarn(SDL_LOG_CATEGORY_VIDEO, "KMSDRM: SDL_KMSDRM_CONNECTOR=%s not connected, every connector used", want);
++    }
++
+     /* Iterate on the available connectors. For every connected connector,
+        we create an SDL_Display and add it to the list of SDL Displays. */
+     for (i = 0; i < resources->count_connectors; i++) {
+@@ -973,6 +1004,11 @@
+             continue;
+         }
+ 
++        if (only_wanted && !KMSDRM_ConnectorIs(connector, want)) {
++            KMSDRM_drmModeFreeConnector(connector);
++            continue;
++        }
++
+         if (connector->connection == DRM_MODE_CONNECTED && connector->count_modes) {
+             /* If it's a connected connector with available videomodes, try to add
+                an SDL Display representing it. KMSDRM_AddDisplay() is purposely void,

@@ -1,0 +1,4 @@
+Mega-CD / Sega CD BIOS (required). Put here, exact names:
+  bios_CD_E.bin  md5 e66fa1dc5820d254611fdcdba0662372  (Europe, Mega-CD)
+  bios_CD_U.bin  md5 2efd74e3232ff260e371b99f84024f7f or 854b9150240a198070150e4566ae1290  (US, Sega CD)
+  bios_CD_J.bin  md5 278a9397d192149e84e820ac621a8edd  (Japan, Mega-CD)

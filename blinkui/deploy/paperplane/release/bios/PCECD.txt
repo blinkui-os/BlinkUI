@@ -1,0 +1,2 @@
+PC Engine CD / TurboGrafx-CD BIOS (required). Put here, exact name:
+  syscard3.pce  md5 38179df8f4ac870017db21ebcbf53114  (System Card 3.0)
