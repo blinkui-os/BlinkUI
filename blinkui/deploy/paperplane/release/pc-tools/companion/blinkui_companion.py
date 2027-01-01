@@ -42,7 +42,7 @@ def save_conf(c):
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 DOCS = next((d for d in (os.path.join(HERE, "docs"), os.path.join(HERE, "..", "..", "docs")) if os.path.isdir(d)), None)
-VERSION = "0.1.0-dev"
+VERSION = "0.1.0"
 TOKEN = secrets.token_urlsafe(18)  # the page gets it in its URL; API calls without it are refused
 STATE = {"card": None, "port": 0, "last_seen": time.time(), "fixes": {}, "job": None, "coll": None, "sets": None, "backup": None, "upd": {}}
 

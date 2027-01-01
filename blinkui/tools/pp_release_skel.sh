@@ -20,7 +20,7 @@ SC=$W/syscores; rm -rf $SC; mkdir -p $SC
 for c in fceumm gambatte gpsp picodrive snes9x2005_plus pcsx_rearmed; do need ${c}_libretro.so; cp $CO/${c}_libretro.so $SC/; done
 # MinUI's version screen (shown while no systems have games) reads "<release>\n<commit>\n"
 # line 1 = "BlinkUI <ver> <device>" (shown on the version screen, read by the Companion); set BLINKUI_VERSION=v0.1.0 for the tagged build
-printf 'BlinkUI %s %s\n%s\n' "${BLINKUI_VERSION:-v0.1.0-dev}" "${BLINKUI_DEVICE:-RG28XX}" "$(cd $MINUI && git rev-parse --short HEAD)" > $SK/.system/version.txt
+printf 'BlinkUI %s %s\n%s\n' "${BLINKUI_VERSION:-v0.1.0-dev}" "${BLINKUI_DEVICE:-RG28XX}" "${BLINKUI_COMMIT:-$(cd $MINUI && git rev-parse --short HEAD)}" > $SK/.system/version.txt
 
 # 2. Emus paks: MinUI extras (stock scripts), then ours (scripts in the repo); cores beside them
 E=$SK/Emus/$P; mkdir -p $E

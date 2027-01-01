@@ -12,7 +12,7 @@ import hashlib, json, lzma, os, shutil, struct, subprocess, sys, tempfile, time,
 
 SECTOR = 512
 # Set at publish time: "owner/repo" of the public GitHub repo. Empty = update check switched off.
-RELEASE_REPO = ""
+RELEASE_REPO = "blinkui-os/BlinkUI"
 
 
 # ---------- partition tables ----------
