@@ -20,7 +20,7 @@ systems, and a few well-chosen extras.
   [blinkui/docs/RELEASE-licences.md](blinkui/docs/RELEASE-licences.md).
 
 ## New compared with MinUI
-**Systems MinUI never had:** Nintendo 64, Dreamcast, NAOMI, Atomiswave, PSP, Mega-CD / Sega CD, 32X,
+**Systems MinUI does not support:** Nintendo 64, Dreamcast, NAOMI, Atomiswave, PSP, Mega-CD / Sega CD, 32X,
 Commodore Amiga, Capcom CPS1, CPS2 and CPS3, Neo Geo, and one Arcade list from two emulators (MAME 2003-Plus
 and FinalBurn Neo).
 
