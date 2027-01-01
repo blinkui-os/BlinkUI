@@ -40,8 +40,8 @@ last patch refresh). Non-commercial = free to share, never sell, never bundle wi
 | fbneo | Arcade (FBN), CPS3 | non-commercial | libretro/FBNeo |
 | fbalpha2012_cps1 / _cps2 / _neogeo | CPS1, CPS2, Neo Geo | non-commercial | libretro/fbalpha2012_* |
 | mame2003_plus | Arcade (MAME) | non-commercial (MAME) | libretro/mame2003-plus-libretro |
-| puae2021 | Amiga | GPL-2.0 | OUR FORK https://github.com/BLINKUI_OWNER/libretro-uae (blinkui)|
-| parallel_n64 | N64 | GPL-2.0 | libretro/parallel-n64 3c5da52 |
+| puae2021 | Amiga | GPL-2.0 | OUR FORK https://github.com/blinkui-os/libretro-uae (blinkui)|
+| parallel_n64 | N64 | GPL-2.0, Angrylion renderer non-commercial | libretro/parallel-n64 3c5da52 |
 | flycast (old renderer) | Dreamcast, NAOMI, Atomiswave | GPL-2.0 | libretro/flycast 0f1e1e38 |
 | ppsspp | PSP | GPL-2.0 | hrydgard/ppsspp v1.20.4 + deploy/paperplane/patches/ppsspp-v1.20.4-libretro.patch |
 PPSSPP assets (fonts, UI atlas, shaders) shipped in Bios/PSP/PPSSPP: part of PPSSPP, GPL-2.0.

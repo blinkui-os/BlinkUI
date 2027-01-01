@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlinkUI: free custom firmware for retro handhelds</title>
+<meta name="description" content="Free, minimal custom firmware for retro handhelds, starting with the Anbernic RG28XX. About 2.5 seconds from power-on to the menu.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 shape-rendering=%22crispEdges%22 role=%22img%22 aria-label=%22BlinkUI%22%3E%3Crect x=%222%22 y=%220%22 width=%2228%22 height=%2232%22 fill=%22%23b3134f%22/%3E%3Crect x=%221%22 y=%221%22 width=%2230%22 height=%2230%22 fill=%22%23b3134f%22/%3E%3Crect x=%220%22 y=%222%22 width=%2232%22 height=%2228%22 fill=%22%23b3134f%22/%3E%3Crect x=%226%22 y=%2212%22 width=%228%22 height=%223%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%2219%22 y=%229%22 width=%226%22 height=%228%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%229%22 y=%2221%22 width=%222%22 height=%222%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%2211%22 y=%2223%22 width=%2210%22 height=%222%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%2221%22 y=%2221%22 width=%222%22 height=%222%22 fill=%22%23f4f4f4%22/%3E%3C/svg%3E">
+<meta property="og:title" content="BlinkUI">
+<meta property="og:description" content="Free custom firmware for retro handhelds. Minimal(UI), Maximum Gaming.">
+<meta property="og:image" content="https://blinkui-os.github.io/BlinkUI/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<style>
+@font-face { font-family: "BlinkUI Pixel"; src: url(data:font/woff2;base64,d09GMgABAAAAAAR4AAoAAAAAGhQAAAQrAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgRQKqVigMwE2AiQDgTwLYAAEIAVyB4MOG1wUICwG3N0DjqO2mQwaufp8JMYt+KfWyve7l2f7EBf4UIXInQvMBnAuAKTQUnlg4+IOjQoA6EmAADLdWrbuWj364+BanDU8uNbPBIA507FhrLBxI6L6/7/W6vy5+CQiDaI3ukYNkUOJM7P71lE7XSyJft77K5Y2sQ0qNELGS6NEmp1OJhNCQ4c4rNwUaoEyxkW/C9Z06Q5RIryMvAIWtdKyP5PptpnwLjxewl5yXYZpw+L1Nixi3zrCFaCLJiwJsqqMstgSK211mYeZ5kx3GAIZyoaNDw5fbfJXAOGP8Ff4LZwKn4STr/petSO66GGA+pIYNorBUmVEJWPslZ3QXYidhPg9cl2CaJwcjZPGIyndXPBwj0icbKKRNEkNw8o1NuGkAhOXEiSJu7R5kjCYf1UxhIm83CQqJyij7crDr0RFATOtaVdOoByxTDfl4kSXZHHwumiaxkAKWVpCcFpTPpzbUycfT/WxaE2iaZTPkHLOrmEVxLyii8zmlQy/Wy9983hISTOHY+UqVXkS1Yq865CyQ/LDR6yBWmJ4ufrKD9MErOvpROAycrZ4blmGJ8rYDCK3kcJn+NONl2nE9BQgCENVKaQZQvJTdHUU2YDHEdaNM92WEARcgVOxKpBUUiV1oTcvN10PJ0pqk/KVVZtlppKGEFi/3FH9PfD20HsD7t6Y8+edPbSqvJtO32TUJ82gVZHgsfkef6w9YZCxx3tymBF3WQzYufuZq17O3dIyi3pD1ykYEuQ8SQmYjWA9IKpeNZnFm4UMmws5JuE0kmxrZuIQ6jQ6Fillzp9mK2xyVQZbkYSn2Azv6Rqb66ByThGJDmQ9XUDE154keqW35VvWkMbmeRbFG6JCReK44iL3LGM/4Aupqx+JgveeI3z2JGdrr4uxrbl5vnmsujLZRkrWItpKoSOYdxXyJsZDWEluJjceUzFfzVtqbEOiTsnrWUco5wPz28gxb834ngCdr89tXYRAHwpcF1ggB2VWD2UO2SlmPgBC2ydPs9qrDKg1F8DLmIDJOQ9v0CLUaWUpHyCLl421xGAEjCJnLHBKdfMWlQd4TV1a/TGQJnSoHugD1MfiJSbyI/dfPDu1q3HZ/4S1NwA+bsd7tkH/zPNVi1nof37kI8xmsFf/EC+RscE13YH022w2nkY59XB7mAcNs+e78K8e9PFjVmkCwMBLiwgLiE3h0FwwxK8teyKSJHpoy3sMDYyu+QTa1Jn4L2UCv0r7LxFrHOWQ4xyhbkKGtQ65yD5HWW+fA5xzlEmnMdT3MQasjKwiiiqmuBJKlspTWq4GNapJzWpRq9rUrg51qkvd6lGv+tSvAQ0qo2y58hUqVqpcRVXVGmq4kUaj5wrF2O2YAiAMjkCi0BgcLC6e/R0XKADC4AgkCm2PQ4ECIAyOQKLsdvDsdTj2d6C4kQQAAA==) format("woff2"); }
+:root {
+  --bg: #ffffff; --ink: #1d1d1d; --soft: #595959; --line: #d8d8d8; --fill: #f3f1f2;
+  --accent: #b3134f; --on-accent: #ffffff; --brand: #b3134f;
+  --pixel: "BlinkUI Pixel", ui-monospace, monospace;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --deep: #000; }
+  :root { --bg: #1a1a1a; --ink: #f4f4f4; --soft: #b8b8b8; --line: #3d3d3d; --fill: #242424; --accent: #ff86aa; --on-accent: #1a1a1a; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 var(--body); }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+svg { shape-rendering: crispEdges; }
+h2, h3, .pitch, summary, thead th { font-family: var(--pixel); font-weight: 400; -webkit-font-smoothing: none; }
+h2 { font-size: clamp(1.6875rem, 1.2rem + 2.2vw, 2.8125rem); line-height: 1.25; text-wrap: balance; text-shadow: .05em 0 currentColor; }
+h3 { font-size: 1.125rem; line-height: 1.4; }
+code { font-size: .92em; background: var(--fill); padding: .1em .35em; overflow-wrap: anywhere; }
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+.text { max-width: 38rem; }
+.soft { color: var(--soft); }
+.skip { position: absolute; left: -999px; z-index: 1; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: .5rem 1rem; }
+
+/* Raspberry opening screen */
+.top { background: var(--brand); color: #fff; }
+.top a { color: #fff; }
+.nav ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 1rem 0; list-style: none; }
+.nav a { display: inline-block; padding: .5rem 0; text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+.hero { display: grid; gap: 3rem; padding: clamp(2rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 5rem); }
+.hero > * { min-width: 0; }
+.mark { display: block; width: min(100%, 27rem); height: auto; }
+.mark .eye { fill: var(--accent); }
+.hero .mark .eye { fill: #ffb3ca; }
+.mark .open { opacity: 0; }
+.pitch { margin-top: 2rem; font-size: clamp(1.125rem, .9rem + 1vw, 1.40625rem); line-height: 1.6; }
+.one-line { font-size: clamp(.8rem, 4.8vw, 1.5rem); white-space: nowrap; }
+.hero .lead { margin-top: .75rem; max-width: 32rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; margin: 2rem 0 0 4px; }
+.top .button { background: #fff; color: var(--brand); padding: .7rem 1.4rem; font-weight: 700; text-decoration: none; box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff, 0 10px #1a1a1a; }
+.top .button:hover { text-decoration: underline; }
+.top .button:active { translate: 0 6px; box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff; }
+.supports { margin-top: 1.75rem; font-weight: 650; }
+.notice { margin-top: 1.5rem; max-width: 34rem; font-size: .9375rem; }
+.device { position: relative; align-self: center; }
+.device svg { display: block; width: 100%; height: auto; }
+/* 4:3 screen inside the handheld, showing the winking face */
+.screen { position: absolute; left: 27.083%; top: 10.417%; width: 45.833%; aspect-ratio: 4 / 3; display: grid; place-items: center; background: #1a1a1a; }
+.screen .face { width: 56%; }
+.dither { display: block; width: 100%; height: 36px; color: var(--brand); }
+
+section { padding: clamp(3.5rem, 8vw, 6.5rem) 0; }
+section h2 + * { margin-top: 1.5rem; }
+.band { background: var(--fill); }
+.band code { background: var(--bg); }
+.shot { display: grid; place-items: center; align-content: center; aspect-ratio: 4 / 3; padding: 1rem; text-align: center; background: var(--bg); border: 4px solid var(--ink); color: var(--soft); font-size: .9375rem; }
+
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 3rem; }
+section h2 + .features, section h2 + .steps, section h2 + .routes, section h2 + .shots { margin-top: 3rem; }
+.icon { display: block; width: 48px; height: 48px; margin-bottom: 1rem; color: var(--accent); }
+.features p, .steps p, .routes p { margin-top: .5rem; color: var(--soft); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; }
+
+.steps { display: grid; gap: 2.5rem; padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; }
+.steps li::before { content: counter(s); display: block; margin-bottom: 1rem; font: 4.21875rem/1 var(--pixel); color: var(--accent); }
+.after { margin-top: 3rem; }
+.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.75rem 3rem; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 2.5rem; }
+th, td { padding: .7rem 1rem .7rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-bottom: 4px solid var(--ink); }
+tbody th { font-weight: 600; }
+tbody td { color: var(--soft); }
+tbody td strong { color: var(--accent); }
+
+.pair { display: grid; gap: 4rem; }
+.pair > div { min-width: 0; }
+.plain { padding-left: 1.4rem; list-style: square; }
+.plain li + li { margin-top: .6rem; }
+.plain li::marker { color: var(--accent); }
+.text p + p { margin-top: 1rem; }
+details { border-bottom: 4px solid var(--line); }
+summary { padding: 1.1rem 0; font-size: 1.125rem; line-height: 1.5; cursor: pointer; }
+summary::marker { color: var(--accent); }
+details p { padding-bottom: 1.25rem; color: var(--soft); }
+.end { display: grid; gap: 3rem; padding: clamp(3.5rem, 8vw, 6rem) 0; align-items: center; }
+.end .mark .eye { fill: #ffb3ca; }
+.end .big { width: min(100%, 15rem); height: auto; }
+
+/* Logo artwork, recoloured per theme */
+.raspberry { --t: #b3134f; --c: #f4f4f4; --k: #1a1a1a; --e: #ff86aa; --b: #b3134f; }
+.arcade-blue { --t: #1f4fd1; --c: #f1f5ff; --k: #10182e; --e: #7fb0ff; --b: #1f4fd1; }
+.grape { --t: #6a2fb0; --c: #f7f2ff; --k: #1d1430; --e: #c49bff; --b: #6a2fb0; }
+.sunset { --t: #b84300; --c: #fff4ec; --k: #241510; --e: #ffa04d; --b: #b84300; }
+.teal { --t: #00707a; --c: #ecfbfb; --k: #0d2226; --e: #4fe0dc; --b: #00707a; }
+.forest { --t: #2a7037; --c: #f0f8ee; --k: #142117; --e: #8fdc7a; --b: #2a7037; }
+.pocket-lcd { --t: #4a6428; --c: #c9d68f; --k: #24331a; --e: #93ab55; --b: #4a6428; }
+.amber-terminal { --t: #3a2300; --c: #ffb52e; --k: #1a1000; --e: #ffe0a3; --b: #8a4f00; }
+.sticker { --t: transparent; --c: #f4f4f4; --k: #1a1a1a; --e: #ff86aa; }
+.peek { width: 64px; height: 64px; margin-bottom: .75rem; }
+.row svg { display: block; width: 100%; height: auto; }
+.lineup { background: var(--deep, #1a1a1a); color: #f4f4f4; }
+.row { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); }
+section .text + .row { margin-top: 3rem; }
+.ask { display: grid; gap: 3rem; align-items: center; }
+.ask .wink { width: 9rem; height: 9rem; }
+
+@media (min-width: 45rem) {
+  .steps { grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .pair { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: 1fr 1.2fr; gap: 4rem; }
+  .row { grid-template-columns: repeat(8, 1fr); }
+  .ask, .end { grid-template-columns: 1fr auto; gap: 5rem; }
+  .ask .wink { width: 18rem; height: 18rem; }
+  .end .big { width: 22rem; }
+}
+@media (max-width: 30rem) {
+  table { font-size: .9375rem; }
+  thead th { font-size: .8125rem; }
+  th, td { padding-right: .7rem; }
+}
+/* The eye over the "i" and the face on the screen blink once together */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .open { animation: eye-open .9s step-end; }
+  .hero .shut { animation: eye-shut .9s step-end; }
+  /* The handheld's face, on an 8s loop: eyes open, a long wink, eyes open, one quick blink */
+  .hero .face .open { animation: left-open 8s step-end infinite; }
+  .hero .face .shut { animation: left-shut 8s step-end infinite; }
+  .face .open-r { animation: right-open 8s step-end infinite; }
+  .face .shut-r { animation: right-shut 8s step-end infinite; }
+  @keyframes left-open { 0% { opacity: 1; } 11.25% { opacity: 0; } 62.5% { opacity: 1; } 75% { opacity: 0; } 77%, 100% { opacity: 1; } }
+  @keyframes left-shut { 0% { opacity: 0; } 11.25% { opacity: 1; } 62.5% { opacity: 0; } 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
+  @keyframes right-open { 0% { opacity: 1; } 75% { opacity: 0; } 77%, 100% { opacity: 1; } }
+  @keyframes right-shut { 0% { opacity: 0; } 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
+  @keyframes eye-open { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes eye-shut { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- BlinkUI wordmark letters, reused in the hero and footer -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="letters" viewBox="0 0 48 10" shape-rendering="crispEdges"><rect x="0" y="0" width="5" height="1" fill="currentColor"/><rect x="0" y="1" width="6" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="4" y="2" width="2" height="1" fill="currentColor"/><rect x="0" y="3" width="2" height="1" fill="currentColor"/><rect x="4" y="3" width="2" height="1" fill="currentColor"/><rect x="0" y="4" width="5" height="1" fill="currentColor"/><rect x="0" y="5" width="5" height="1" fill="currentColor"/><rect x="0" y="6" width="2" height="1" fill="currentColor"/><rect x="4" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="7" width="2" height="1" fill="currentColor"/><rect x="4" y="7" width="2" height="1" fill="currentColor"/><rect x="0" y="8" width="6" height="1" fill="currentColor"/><rect x="0" y="9" width="5" height="1" fill="currentColor"/><rect x="8" y="0" width="2" height="1" fill="currentColor"/><rect x="8" y="1" width="2" height="1" fill="currentColor"/><rect x="8" y="2" width="2" height="1" fill="currentColor"/><rect x="8" y="3" width="2" height="1" fill="currentColor"/><rect x="8" y="4" width="2" height="1" fill="currentColor"/><rect x="8" y="5" width="2" height="1" fill="currentColor"/><rect x="8" y="6" width="2" height="1" fill="currentColor"/><rect x="8" y="7" width="2" height="1" fill="currentColor"/><rect x="8" y="8" width="2" height="1" fill="currentColor"/><rect x="8" y="9" width="2" height="1" fill="currentColor"/><rect x="13" y="3" width="2" height="7" fill="currentColor"/><rect x="18" y="3" width="5" height="1" fill="currentColor"/><rect x="18" y="4" width="6" height="1" fill="currentColor"/><rect x="18" y="5" width="2" height="1" fill="currentColor"/><rect x="22" y="5" width="2" height="1" fill="currentColor"/><rect x="18" y="6" width="2" height="1" fill="currentColor"/><rect x="22" y="6" width="2" height="1" fill="currentColor"/><rect x="18" y="7" width="2" height="1" fill="currentColor"/><rect x="22" y="7" width="2" height="1" fill="currentColor"/><rect x="18" y="8" width="2" height="1" fill="currentColor"/><rect x="22" y="8" width="2" height="1" fill="currentColor"/><rect x="18" y="9" width="2" height="1" fill="currentColor"/><rect x="22" y="9" width="2" height="1" fill="currentColor"/><rect x="26" y="0" width="2" height="1" fill="currentColor"/><rect x="26" y="1" width="2" height="1" fill="currentColor"/><rect x="26" y="2" width="2" height="1" fill="currentColor"/><rect x="26" y="3" width="2" height="1" fill="currentColor"/><rect x="30" y="3" width="2" height="1" fill="currentColor"/><rect x="26" y="4" width="2" height="1" fill="currentColor"/><rect x="29" y="4" width="2" height="1" fill="currentColor"/><rect x="26" y="5" width="4" height="1" fill="currentColor"/><rect x="26" y="6" width="3" height="1" fill="currentColor"/><rect x="26" y="7" width="4" height="1" fill="currentColor"/><rect x="26" y="8" width="2" height="1" fill="currentColor"/><rect x="29" y="8" width="2" height="1" fill="currentColor"/><rect x="26" y="9" width="2" height="1" fill="currentColor"/><rect x="30" y="9" width="2" height="1" fill="currentColor"/><rect x="34" y="0" width="2" height="1" fill="currentColor"/><rect x="38" y="0" width="2" height="1" fill="currentColor"/><rect x="34" y="1" width="2" height="1" fill="currentColor"/><rect x="38" y="1" width="2" height="1" fill="currentColor"/><rect x="34" y="2" width="2" height="1" fill="currentColor"/><rect x="38" y="2" width="2" height="1" fill="currentColor"/><rect x="34" y="3" width="2" height="1" fill="currentColor"/><rect x="38" y="3" width="2" height="1" fill="currentColor"/><rect x="34" y="4" width="2" height="1" fill="currentColor"/><rect x="38" y="4" width="2" height="1" fill="currentColor"/><rect x="34" y="5" width="2" height="1" fill="currentColor"/><rect x="38" y="5" width="2" height="1" fill="currentColor"/><rect x="34" y="6" width="2" height="1" fill="currentColor"/><rect x="38" y="6" width="2" height="1" fill="currentColor"/><rect x="34" y="7" width="2" height="1" fill="currentColor"/><rect x="38" y="7" width="2" height="1" fill="currentColor"/><rect x="34" y="8" width="6" height="1" fill="currentColor"/><rect x="35" y="9" width="4" height="1" fill="currentColor"/><rect x="42" y="0" width="6" height="2" fill="currentColor"/><rect x="44" y="2" width="2" height="6" fill="currentColor"/><rect x="42" y="8" width="6" height="2" fill="currentColor"/></symbol>
+  <symbol id="handheld" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect x="2" y="0" width="28" height="32" style="fill:var(--t)"/><rect x="1" y="1" width="30" height="30" style="fill:var(--t)"/><rect x="0" y="2" width="32" height="28" style="fill:var(--t)"/><rect x="3" y="8" width="26" height="16" style="fill:var(--c)"/><rect x="2" y="9" width="28" height="14" style="fill:var(--c)"/><rect x="10" y="10" width="12" height="12" style="fill:var(--k)"/><rect x="12" y="14" width="3" height="1" style="fill:var(--e)"/><rect x="18" y="13" width="2" height="3" style="fill:var(--c)"/><rect x="13" y="18" width="1" height="1" style="fill:var(--c)"/><rect x="14" y="19" width="4" height="1" style="fill:var(--c)"/><rect x="18" y="18" width="1" height="1" style="fill:var(--c)"/><rect x="5" y="12" width="2" height="6" style="fill:var(--k)"/><rect x="3" y="14" width="6" height="2" style="fill:var(--k)"/><rect x="26" y="12" width="2" height="2" style="fill:var(--b)"/><rect x="24" y="15" width="2" height="2" style="fill:var(--b)"/></symbol>
+  <symbol id="cartridge" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect x="2" y="0" width="28" height="32" style="fill:var(--t)"/><rect x="1" y="1" width="30" height="30" style="fill:var(--t)"/><rect x="0" y="2" width="32" height="28" style="fill:var(--t)"/><rect x="5" y="4" width="22" height="20" style="fill:var(--c)"/><rect x="8" y="24" width="16" height="4" style="fill:var(--c)"/><rect x="10" y="25" width="2" height="3" style="fill:var(--k)"/><rect x="13" y="25" width="2" height="3" style="fill:var(--k)"/><rect x="16" y="25" width="2" height="3" style="fill:var(--k)"/><rect x="19" y="25" width="2" height="3" style="fill:var(--k)"/><rect x="5" y="6" width="1" height="1" style="fill:var(--t)"/><rect x="5" y="8" width="1" height="1" style="fill:var(--t)"/><rect x="5" y="10" width="1" height="1" style="fill:var(--t)"/><rect x="26" y="6" width="1" height="1" style="fill:var(--t)"/><rect x="26" y="8" width="1" height="1" style="fill:var(--t)"/><rect x="26" y="10" width="1" height="1" style="fill:var(--t)"/><rect x="9" y="8" width="14" height="13" style="fill:var(--k)"/><rect x="11" y="12" width="4" height="2" style="fill:var(--e)"/><rect x="18" y="11" width="3" height="4" style="fill:var(--c)"/><rect x="12" y="17" width="1" height="1" style="fill:var(--c)"/><rect x="13" y="18" width="6" height="1" style="fill:var(--c)"/><rect x="19" y="17" width="1" height="1" style="fill:var(--c)"/></symbol>
+  <symbol id="wink" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect x="2" y="0" width="28" height="32" style="fill:var(--t)"/><rect x="1" y="1" width="30" height="30" style="fill:var(--t)"/><rect x="0" y="2" width="32" height="28" style="fill:var(--t)"/><rect x="6" y="12" width="8" height="3" style="fill:var(--c)"/><rect x="19" y="9" width="6" height="8" style="fill:var(--c)"/><rect x="9" y="21" width="2" height="2" style="fill:var(--c)"/><rect x="11" y="23" width="10" height="2" style="fill:var(--c)"/><rect x="21" y="21" width="2" height="2" style="fill:var(--c)"/></symbol>
+</svg>
+
+<div class="top">
+<nav class="nav wrap" aria-label="Page">
+  <ul>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#systems">Systems</a></li>
+    <li><a href="#updating">Updating</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<header class="hero wrap" id="main">
+    <div>
+      <h1>
+        <svg class="mark" viewBox="0 0 48 10" role="img" aria-label="BlinkUI" shape-rendering="crispEdges"><use href="#letters" width="48" height="10"/><rect class="eye shut" x="12" y="1" width="4" height="1"/><rect class="eye open" x="13" y="0" width="2" height="2"/></svg>
+      </h1>
+      <p class="pitch one-line">Minimal(UI), Maximum Gaming</p>
+      <p class="lead">Free custom firmware for retro handhelds, starting with the Anbernic RG28XX.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/blinkui-os/BlinkUI/releases/latest">Download v0.1</a>
+        <a href="#install">Read the guide</a>
+      </div>
+      <p class="supports">v0.1 supports the RG28XX only.</p>
+      <p class="notice">BlinkUI is an unofficial fork of MinUI, running on a PaperPlaneOS base. Not made or endorsed by Shaun Inman (MinUI) or the PaperPlaneOS team. Please <a href="https://github.com/blinkui-os/BlinkUI/issues">report problems here</a>, not to them.</p>
+    </div>
+    <div class="device">
+      <svg viewBox="0 0 96 48" aria-hidden="true"><rect x="3" y="0" width="90" height="46" fill="#f4f4f4"/><rect x="2" y="1" width="92" height="44" fill="#f4f4f4"/><rect x="1" y="2" width="94" height="42" fill="#f4f4f4"/><rect x="0" y="3" width="96" height="40" fill="#f4f4f4"/><rect x="3" y="46" width="90" height="2" fill="#d5d0d2"/><rect x="1" y="44" width="2" height="1" fill="#d5d0d2"/><rect x="2" y="45" width="1" height="1" fill="#d5d0d2"/><rect x="93" y="44" width="2" height="1" fill="#d5d0d2"/><rect x="93" y="45" width="1" height="1" fill="#d5d0d2"/><rect x="24" y="3" width="48" height="37" fill="#1a1a1a"/><rect x="23" y="4" width="50" height="35" fill="#1a1a1a"/><rect x="10" y="10" width="5" height="15" fill="#1a1a1a"/><rect x="5" y="15" width="15" height="5" fill="#1a1a1a"/><rect x="83" y="9" width="5" height="5" fill="#b3134f"/><rect x="83" y="21" width="5" height="5" fill="#b3134f"/><rect x="77" y="15" width="5" height="5" fill="#b3134f"/><rect x="88" y="15" width="5" height="5" fill="#b3134f"/><rect x="8" y="32" width="8" height="2" fill="#d5d0d2"/><rect x="80" y="32" width="8" height="2" fill="#d5d0d2"/><rect x="8" y="36" width="8" height="2" fill="#d5d0d2"/><rect x="80" y="36" width="8" height="2" fill="#d5d0d2"/></svg>
+      <div class="screen"><svg class="face" viewBox="0 0 20 14" aria-hidden="true"><rect class="shut" x="0" y="3" width="7" height="3" fill="#ff86aa"/><rect class="open" x="1" y="0" width="5" height="7" fill="#f4f4f4" style="opacity:0"/><rect class="open-r" x="13" y="0" width="5" height="7" fill="#f4f4f4"/><rect class="shut-r" x="12" y="3" width="7" height="3" fill="#ff86aa" style="opacity:0"/><rect x="3" y="10" width="2" height="2" fill="#f4f4f4"/><rect x="5" y="12" width="9" height="2" fill="#f4f4f4"/><rect x="14" y="10" width="2" height="2" fill="#f4f4f4"/></svg></div>
+    </div>
+</header>
+</div>
+<!-- Dithered edge -->
+<svg class="dither" aria-hidden="true"><defs><pattern id="d" width="48" height="36" patternUnits="userSpaceOnUse"><path fill="currentColor" d="M0 0h12v12H0zM24 0h12v12H24zM12 0h12v12H12zM12 12h12v12H12zM36 12h12v12H36zM0 24h12v12H0z"/></pattern></defs><rect width="100%" height="36" fill="url(#d)"/></svg>
+<main>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Minimal UI, big library</h2>
+      <div class="features">
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="0" width="4" height="1" fill="currentColor"/><rect x="5" y="1" width="4" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="3" y="3" width="4" height="1" fill="currentColor"/><rect x="2" y="4" width="9" height="1" fill="currentColor"/><rect x="1" y="5" width="8" height="1" fill="currentColor"/><rect x="4" y="6" width="4" height="1" fill="currentColor"/><rect x="3" y="7" width="4" height="1" fill="currentColor"/><rect x="2" y="8" width="4" height="1" fill="currentColor"/><rect x="2" y="9" width="3" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/><rect x="1" y="11" width="1" height="1" fill="currentColor"/></svg><h3>On in about 2.5 seconds</h3><p>From pressing power to seeing the menu.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="5" height="1" fill="currentColor"/><rect x="7" y="0" width="5" height="1" fill="currentColor"/><rect x="0" y="1" width="5" height="1" fill="currentColor"/><rect x="7" y="1" width="5" height="1" fill="currentColor"/><rect x="0" y="2" width="5" height="1" fill="currentColor"/><rect x="7" y="2" width="5" height="1" fill="currentColor"/><rect x="0" y="3" width="5" height="1" fill="currentColor"/><rect x="7" y="3" width="5" height="1" fill="currentColor"/><rect x="0" y="4" width="5" height="1" fill="currentColor"/><rect x="7" y="4" width="5" height="1" fill="currentColor"/><rect x="0" y="7" width="5" height="1" fill="currentColor"/><rect x="9" y="7" width="1" height="1" fill="currentColor"/><rect x="0" y="8" width="5" height="1" fill="currentColor"/><rect x="9" y="8" width="1" height="1" fill="currentColor"/><rect x="0" y="9" width="5" height="1" fill="currentColor"/><rect x="7" y="9" width="5" height="1" fill="currentColor"/><rect x="0" y="10" width="5" height="1" fill="currentColor"/><rect x="9" y="10" width="1" height="1" fill="currentColor"/><rect x="0" y="11" width="5" height="1" fill="currentColor"/><rect x="9" y="11" width="1" height="1" fill="currentColor"/></svg><h3>More systems</h3><p>MinUI’s systems, plus Dreamcast, NAOMI, Atomiswave, PSP, N64, Amiga and PICO&#8209;8.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="1" fill="currentColor"/><rect x="4" y="1" width="4" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="5" y="4" width="2" height="1" fill="currentColor"/><rect x="5" y="5" width="2" height="1" fill="currentColor"/><rect x="5" y="6" width="2" height="1" fill="currentColor"/><rect x="5" y="7" width="2" height="1" fill="currentColor"/><rect x="1" y="8" width="10" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="2" height="1" fill="currentColor"/><rect x="3" y="10" width="6" height="1" fill="currentColor"/><rect x="10" y="10" width="2" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Plenty of arcade</h3><p>MAME 2003-Plus, FBNeo, CPS1, CPS2, CPS3 and Neo Geo.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="12" height="1" fill="currentColor"/><rect x="0" y="1" width="12" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="10" y="2" width="2" height="1" fill="currentColor"/><rect x="0" y="3" width="2" height="1" fill="currentColor"/><rect x="10" y="3" width="2" height="1" fill="currentColor"/><rect x="0" y="4" width="2" height="1" fill="currentColor"/><rect x="10" y="4" width="2" height="1" fill="currentColor"/><rect x="0" y="5" width="2" height="1" fill="currentColor"/><rect x="10" y="5" width="2" height="1" fill="currentColor"/><rect x="0" y="6" width="2" height="1" fill="currentColor"/><rect x="10" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="5" y="9" width="2" height="1" fill="currentColor"/><rect x="3" y="10" width="6" height="1" fill="currentColor"/><rect x="3" y="11" width="6" height="1" fill="currentColor"/></svg><h3>HDMI out</h3><p>Plug in mid-game and the picture and sound move to the TV.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="currentColor"/><rect x="5" y="1" width="2" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="1" y="5" width="10" height="1" fill="currentColor"/><rect x="2" y="6" width="8" height="1" fill="currentColor"/><rect x="2" y="7" width="8" height="1" fill="currentColor"/><rect x="2" y="8" width="8" height="1" fill="currentColor"/><rect x="1" y="9" width="4" height="1" fill="currentColor"/><rect x="7" y="9" width="4" height="1" fill="currentColor"/><rect x="1" y="10" width="3" height="1" fill="currentColor"/><rect x="8" y="10" width="3" height="1" fill="currentColor"/><rect x="1" y="11" width="1" height="1" fill="currentColor"/><rect x="10" y="11" width="1" height="1" fill="currentColor"/></svg><h3>Find games quickly</h3><p>Press Y to add a game to the Favourites menu. Recently Played and curated Collections are there too.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="12" height="1" fill="currentColor"/><rect x="0" y="1" width="12" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="9" y="2" width="3" height="1" fill="currentColor"/><rect x="0" y="3" width="2" height="1" fill="currentColor"/><rect x="3" y="3" width="4" height="1" fill="currentColor"/><rect x="9" y="3" width="3" height="1" fill="currentColor"/><rect x="0" y="4" width="2" height="1" fill="currentColor"/><rect x="9" y="4" width="3" height="1" fill="currentColor"/><rect x="0" y="5" width="2" height="1" fill="currentColor"/><rect x="3" y="5" width="6" height="1" fill="currentColor"/><rect x="10" y="5" width="2" height="1" fill="currentColor"/><rect x="0" y="6" width="2" height="1" fill="currentColor"/><rect x="10" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="7" width="2" height="1" fill="currentColor"/><rect x="3" y="7" width="6" height="1" fill="currentColor"/><rect x="10" y="7" width="2" height="1" fill="currentColor"/><rect x="0" y="8" width="2" height="1" fill="currentColor"/><rect x="10" y="8" width="2" height="1" fill="currentColor"/><rect x="0" y="9" width="2" height="1" fill="currentColor"/><rect x="3" y="9" width="4" height="1" fill="currentColor"/><rect x="10" y="9" width="2" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Game info</h3><p>Press SELECT for box art, year, maker, genre, players and a description.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="5" height="1" fill="currentColor"/><rect x="0" y="2" width="7" height="1" fill="currentColor"/><rect x="0" y="3" width="12" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="0" y="5" width="2" height="1" fill="currentColor"/><rect x="10" y="5" width="2" height="1" fill="currentColor"/><rect x="0" y="6" width="12" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/></svg><h3>Names you grew up with</h3><p>“Mega Drive” or “Genesis”? The menu shows your folder’s name. <code>genesis</code>, <code>snes</code> and <code>psx</code> work too.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="7" height="1" fill="currentColor"/><rect x="4" y="3" width="2" height="1" fill="currentColor"/><rect x="9" y="3" width="2" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="10" y="4" width="1" height="1" fill="currentColor"/><rect x="1" y="5" width="6" height="1" fill="currentColor"/><rect x="10" y="5" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="10" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="7" width="1" height="1" fill="currentColor"/><rect x="6" y="7" width="1" height="1" fill="currentColor"/><rect x="1" y="8" width="1" height="1" fill="currentColor"/><rect x="6" y="8" width="1" height="1" fill="currentColor"/><rect x="1" y="9" width="1" height="1" fill="currentColor"/><rect x="6" y="9" width="1" height="1" fill="currentColor"/><rect x="1" y="10" width="1" height="1" fill="currentColor"/><rect x="6" y="10" width="1" height="1" fill="currentColor"/><rect x="1" y="11" width="6" height="1" fill="currentColor"/></svg><h3>TATE mode</h3><p>Turn the handheld on its side for vertical arcade games.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="0" width="8" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="4" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="5" height="1" fill="currentColor"/><rect x="0" y="3" width="12" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="0" y="5" width="12" height="1" fill="currentColor"/><rect x="0" y="6" width="12" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Second SD card</h3><p>Keep your games on a card of their own.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots: add real ones (640x480 PNG, alt text) then uncomment
+  <section class="band" aria-label="Screenshots">
+    <div class="wrap">
+      <div class="shots">
+        <div class="shot"><svg class="peek raspberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#wink"/></svg><span>Screenshot: main menu</span></div>
+        <div class="shot"><svg class="peek raspberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#wink"/></svg><span>Screenshot: game info</span></div>
+        <div class="shot"><svg class="peek raspberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#wink"/></svg><span>Screenshot: Collections</span></div>
+        <div class="shot"><svg class="peek raspberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#wink"/></svg><span>Screenshot: TATE mode</span></div>
+      </div>
+    </div>
+  </section>
+  -->
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install in four steps</h2>
+      <ol class="steps">
+        <li><h3>Download</h3><p>Get the <code>.img.xz</code> file from the <a href="https://github.com/blinkui-os/BlinkUI/releases/latest">v0.1 release</a>. There’s no need to unzip it.</p></li>
+        <li><h3>Write it to a card</h3><p>Use Raspberry Pi Imager or balenaEtcher. This erases the card.</p></li>
+        <li><h3>Boot once</h3><p>Put the card in your RG28XX and turn it on. Wait for the menu, then turn it off.</p></li>
+        <li><h3>Copy your games</h3><p>Put the card back in your PC and copy games into the matching folders.</p></li>
+      </ol>
+      <p class="after text"><strong>Use a spare card.</strong> Keep your original one safe so you can always go back to the stock system.</p>
+    </div>
+  </section>
+
+  <section id="yours" class="band">
+    <div class="wrap">
+      <h2>Make it yours</h2>
+      <div class="routes">
+        <div><h3>Game info: quick route</h3><p>Fetches box art and basic details from libretro. No account needed.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/game-info.md#a-quick-no-account">Follow the quick route</a></p></div>
+        <div><h3>Game info: best route</h3><p>Uses Skraper on your PC, which adds descriptions as well.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/game-info.md#b-best-skraper">Follow the Skraper route</a></p></div>
+        <div><h3>Collections</h3><p>Use the BlinkUI Companion on your PC to build Best Of, Genre and Franchise lists from the games you have.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/collections.md">Collections guide</a></p></div>
+        <div><h3>File types</h3><p>Some systems are picky about formats, especially arcade and disc games.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/romsets.md">Which game files to use</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="systems">
+    <div class="wrap">
+      <h2>Systems</h2>
+      <p class="text">Use whichever folder name you prefer: the menu shows the name you pick. Short names from other firmwares (shown under each) work too. BIOS files go in the matching <code>Bios</code> folder, which names the files it needs.</p>
+      <table>
+        <thead><tr><th scope="col">System</th><th scope="col">Folder names</th><th scope="col">BIOS needed?</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Famicom / NES</th><td>Nintendo Famicom, Nintendo NES, Nintendo Famicom Disk System<br><code>nes</code> <code>famicom</code> <code>fc</code> <code>fds</code></td><td>Disk System games only</td></tr>
+          <tr><th scope="row">Super Famicom / SNES</th><td>Nintendo Super Famicom, Nintendo SNES, Nintendo Super Famicom - accurate, Nintendo SNES - accurate<br><code>snes</code> <code>sfc</code> <code>superfamicom</code></td><td>No</td></tr>
+          <tr><th scope="row">Game Boy, Game Boy Color, Super Game Boy</th><td>Nintendo Game Boy, Nintendo Game Boy Color, Nintendo Super Game Boy<br><code>gb</code> <code>gbc</code> <code>sgb</code></td><td>No</td></tr>
+          <tr><th scope="row">Game Boy Advance</th><td>Nintendo Game Boy Advance, Nintendo Game Boy Advance - mGBA<br><code>gba</code></td><td>Optional</td></tr>
+          <tr><th scope="row">Virtual Boy</th><td>Nintendo Virtual Boy<br><code>vb</code> <code>virtualboy</code></td><td>No</td></tr>
+          <tr><th scope="row">Pokémon Mini</th><td>Nintendo Pokemon Mini<br><code>pokemini</code></td><td>Optional</td></tr>
+          <tr><th scope="row">Nintendo 64</th><td>Nintendo 64<br><code>n64</code></td><td>No</td></tr>
+          <tr><th scope="row">Master System / Mark III, SG-1000</th><td>Sega SG-1000, Sega Mark III, Sega Master System<br><code>sg1000</code> <code>sg-1000</code> <code>mastersystem</code> <code>sms</code> <code>markiii</code></td><td>No</td></tr>
+          <tr><th scope="row">Game Gear</th><td>Sega Game Gear<br><code>gamegear</code> <code>gg</code></td><td>No</td></tr>
+          <tr><th scope="row">Mega Drive / Genesis</th><td>Sega Mega Drive, Sega Genesis<br><code>megadrive</code> <code>md</code> <code>genesis</code></td><td>No</td></tr>
+          <tr><th scope="row">Mega-CD / Sega CD</th><td>Sega Mega-CD, Sega CD<br><code>megacd</code> <code>segacd</code></td><td>Yes</td></tr>
+          <tr><th scope="row">Super 32X / 32X</th><td>Sega Super 32X, Sega 32X<br><code>sega32x</code> <code>32x</code></td><td>No</td></tr>
+          <tr><th scope="row">Dreamcast</th><td>Sega Dreamcast<br><code>dreamcast</code> <code>dc</code></td><td>Yes</td></tr>
+          <tr><th scope="row">NAOMI</th><td>Sega NAOMI<br><code>naomi</code></td><td>Yes</td></tr>
+          <tr><th scope="row">Atomiswave</th><td>Sammy Atomiswave<br><code>atomiswave</code></td><td>Yes</td></tr>
+          <tr><th scope="row">PC Engine / TurboGrafx-16</th><td>NEC PC Engine, NEC TurboGrafx-16<br><code>pcengine</code> <code>pce</code> <code>tg16</code> <code>tg-16</code> <code>turbografx16</code></td><td>No</td></tr>
+          <tr><th scope="row">PC Engine CD / TurboGrafx-CD</th><td>NEC PC Engine CD, NEC TurboGrafx-CD<br><code>pcenginecd</code> <code>pcecd</code> <code>tg-cd</code> <code>tgcd</code> <code>turbografxcd</code></td><td>Yes</td></tr>
+          <tr><th scope="row">PlayStation</th><td>Sony PlayStation<br><code>psx</code> <code>ps1</code> <code>ps</code></td><td>Optional</td></tr>
+          <tr><th scope="row">PSP</th><td>Sony PSP<br><code>psp</code></td><td>No (included)</td></tr>
+          <tr><th scope="row">Neo Geo</th><td>SNK Neo Geo<br><code>neogeo</code></td><td>Yes</td></tr>
+          <tr><th scope="row">Neo Geo Pocket and Color</th><td>SNK Neo Geo Pocket, SNK Neo Geo Pocket Color<br><code>ngp</code> <code>ngpc</code></td><td>No</td></tr>
+          <tr><th scope="row">Arcade (MAME 2003-Plus, FBNeo)</th><td>Arcade, Arcade<br><code>mame</code> <code>mame2003plus</code> <code>fbneo</code> <code>fbn</code> <code>fba</code></td><td>Neo Geo games only</td></tr>
+          <tr><th scope="row">Capcom CPS1, CPS2, CPS3</th><td>Capcom CPS1, Capcom CPS2, Capcom CPS3<br><code>cps1</code> <code>cps2</code> <code>cps3</code></td><td>No</td></tr>
+          <tr><th scope="row">Amiga</th><td>Commodore Amiga<br><code>amiga</code></td><td>Yes</td></tr>
+          <tr><th scope="row">PICO-8</th><td>PICO-8<br><code>pico8</code> <code>pico-8</code></td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lineup" id="devices">
+    <div class="wrap">
+      <h2>RG28XX first, more to come</h2>
+      <p class="text">v0.1 is for the Anbernic RG28XX. Support for other retro handhelds is planned.</p>
+      <div class="row" aria-hidden="true"><svg class="unit raspberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit arcade-blue" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit grape" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit sunset" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit teal" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit forest" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit pocket-lcd" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg><svg class="unit amber-terminal" viewBox="0 0 32 32" aria-hidden="true"><use href="#handheld"/></svg></div>
+    </div>
+  </section>
+
+  <section id="updating" class="band">
+    <div class="wrap pair">
+      <div>
+      <h2>Updating</h2>
+      <div class="text">
+        <p>In v0.1, updating means writing the card again, which erases it. First copy these two folders to your PC, along with any games stored on the same card:</p>
+        <p><code>Saves</code> and <code>.userdata</code></p>
+        <p>Write the new version, boot once, then copy everything back. <code>.userdata</code> is a hidden folder, so turn on hidden files if you can’t see it.</p>
+        <p>An on-device updater is coming in v0.2.</p>
+      </div>
+      </div>
+      <div id="limits">
+      <h2>Good to know first</h2>
+      <ul class="plain text">
+        <li>v0.1 runs on the RG28XX only. Support for other retro handhelds is planned.</li>
+        <li>Heavy 3D games vary. Some run well and some don’t.</li>
+        <li>There are no Wi-Fi features.</li>
+        <li>Nintendo DS isn’t included.</li>
+        <li>This is a hobby project with no guaranteed support.</li>
+      </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap ask">
+      <div>
+      <h2>FAQ</h2>
+      <div class="text">
+        <details><summary>Where do BIOS files go?</summary><p>Each system has its own folder inside <code>Bios</code>. The README in that folder names the exact files it needs. BlinkUI doesn’t include any BIOS files.</p></details>
+        <details><summary>Why is the menu empty?</summary><p>Empty folders are hidden. Add a game to a system’s folder and that system will appear.</p></details>
+        <details><summary>Does it work on other devices?</summary><p>Not yet. v0.1 is for the RG28XX only, so please don’t write it to a card for another handheld. Support for more devices is planned.</p></details>
+      </div>
+    </div>
+      <svg class="wink raspberry" viewBox="0 0 32 32" aria-hidden="true"><use href="#wink"/></svg>
+    </div>
+  </section>
+
+  <section id="credits" class="band">
+    <div class="wrap">
+      <h2>Credits and licences</h2>
+      <div class="text">
+        <p>BlinkUI exists because of other people’s work:</p>
+        <ul class="plain" style="margin-top:1rem">
+          <li><a href="https://github.com/shauninman/MinUI">MinUI</a> by Shaun Inman</li>
+          <li><a href="https://github.com/PaperPlaneOS/paperplane">PaperPlaneOS</a>, licensed under GPL&#8209;3.0</li>
+          <li>The libretro emulator authors, whose cores each keep their own licence</li>
+        </ul>
+        <p style="margin-top:1rem"><a href="https://github.com/blinkui-os/BlinkUI">Get the BlinkUI source code</a></p>
+        <p><strong>No games, BIOS or artwork included.</strong></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="top">
+  <div class="wrap end">
+    <div>
+      <svg class="mark" viewBox="0 0 48 10" role="img" aria-label="BlinkUI"><use href="#letters" width="48" height="10"/><rect class="eye" x="12" y="1" width="4" height="1"/></svg>
+      <p class="pitch">Blink and you’re playing.</p>
+      <div class="actions"><a class="button" href="https://github.com/blinkui-os/BlinkUI/releases/latest">Download v0.1</a></div>
+      <p class="supports">v0.1 supports the RG28XX only.</p>
+      <p class="notice">Not made or endorsed by Shaun Inman (MinUI) or the PaperPlaneOS team. Please <a href="https://github.com/blinkui-os/BlinkUI/issues">report problems here</a>, not to them.</p>
+    </div>
+    <svg class="big sticker" viewBox="0 0 32 32" aria-hidden="true"><use href="#cartridge"/></svg>
+  </div>
+</footer>
+</body>
+</html>

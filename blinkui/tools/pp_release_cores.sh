@@ -42,7 +42,7 @@ sed -i 's|^include ../../all/cores/makefile|mgba_HASH = 187f3a957\n&|' $R/worksp
 ARMF="-marm -mcpu=cortex-a53 -mfpu=neon-fp-armv8 -mfloat-abi=hard"
 XCC="CC=$R/wrap/arm-pp-gcc $ARMF"; XCXX="CXX=$R/wrap/arm-pp-g++ $ARMF"
 # our PUAE fork (public with the release; tools/pp_public_sync.sh swaps in the public URL + branch)
-PUAE_REPO=${PUAE_REPO:-https://github.com/BLINKUI_OWNER/libretro-uae}; PUAE_REF=${PUAE_REF:-blinkui}
+PUAE_REPO=${PUAE_REPO:-https://github.com/blinkui-os/libretro-uae}; PUAE_REF=${PUAE_REF:-blinkui}
 EXTRAS="fbneo|https://github.com/libretro/FBNeo|8b3b3d8b56b0|src/burner/libretro|platform=unix|fbneo_libretro.so
 fbalpha2012_cps1|https://github.com/libretro/fbalpha2012_cps1|5542c18|.|-f makefile.libretro platform=unix|fbalpha2012_cps1_libretro.so
 fbalpha2012_cps2|https://github.com/libretro/fbalpha2012_cps2|e3f3ae4|.|-f makefile.libretro platform=unix|fbalpha2012_cps2_libretro.so

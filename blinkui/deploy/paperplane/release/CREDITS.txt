@@ -6,7 +6,8 @@ PaperPlaneOS  https://github.com/PaperPlaneOS/paperplane  GPL-3.0 (kernel, drive
   Unofficial: PaperPlaneOS does not support this image. Source for the parts we ship: BLINKUI_REPO_URL (Releases).
 Emulators (libretro cores, each under its own licence; non-commercial ones may never be sold):
   fceumm, gambatte, gpsp, pcsx_rearmed, mednafen_pce_fast, mednafen_vb, mednafen_supafaust, race,
-  parallel_n64, flycast, ppsspp, puae: GPL-2.0   pokemini: GPL-3.0   mgba: MPL-2.0   fake-08: MIT
-  picodrive, snes9x2005, fbneo, fbalpha2012 (cps1, cps2, neogeo), mame2003-plus: non-commercial
+  flycast, ppsspp, puae: GPL-2.0   pokemini: GPL-3.0   mgba: MPL-2.0   fake-08: MIT
+  picodrive, snes9x2005, fbneo, fbalpha2012 (cps1, cps2, neogeo), mame2003-plus,
+  parallel_n64 (its Angrylion renderer): non-commercial
 Libraries: glibc (LGPL), SDL2 (zlib), Mesa (MIT), ALSA (LGPL), busybox (GPL-2.0).
 No games, BIOS files or artwork are included.

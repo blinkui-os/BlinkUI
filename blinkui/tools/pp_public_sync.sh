@@ -8,7 +8,7 @@
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/.." && pwd)
 FORK=${FORK:-$HOME/retro/retro_work/src/MinUI}
-PUBLIC_PUAE_REPO=${PUBLIC_PUAE_REPO:-https://github.com/BLINKUI_OWNER/libretro-uae}   # set at publish (step 8)
+PUBLIC_PUAE_REPO=${PUBLIC_PUAE_REPO:-https://github.com/blinkui-os/libretro-uae}
 PUBLIC_PUAE_REF=${PUBLIC_PUAE_REF:-blinkui}   # branch name of the public PUAE fork
 DST=$FORK/blinkui
 
@@ -75,5 +75,5 @@ EOF
 
 echo "synced into $DST: $(find "$DST" -type f | wc -l) files, $(du -sh "$DST" | cut -f1)"
 "$HERE/pp_release_scan.sh" "$DST"
-grep -rq BLINKUI_OWNER "$DST" && echo "NOTE: PUBLIC_PUAE_REPO not set yet (placeholder BLINKUI_OWNER in pp_release_cores.sh)"
+grep -rq --exclude=pp_public_sync.sh BLINKUI_OWNER "$DST" && echo "NOTE: placeholder BLINKUI_OWNER left in $DST"
 git -C "$FORK" status --short -- blinkui | head -5
