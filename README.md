@@ -20,6 +20,22 @@ and a PC Companion app that checks your card and fills in game info.
 - **Build it yourself / licences**: [blinkui/README.md](blinkui/README.md),
   [blinkui/docs/RELEASE-licences.md](blinkui/docs/RELEASE-licences.md).
 
+## Systems
+| Maker | Systems |
+|---|---|
+| Nintendo | NES / Famicom, Famicom Disk System, SNES / Super Famicom, Game Boy, Game Boy Color, Super Game Boy, Game Boy Advance, Virtual Boy, Pokémon mini, Nintendo 64 |
+| Sega | SG-1000, Master System / Mark III, Game Gear, Mega Drive / Genesis, Mega-CD / Sega CD, 32X, Dreamcast, NAOMI |
+| NEC | PC Engine / TurboGrafx-16, PC Engine CD / TurboGrafx-CD |
+| Sony | PlayStation, PSP |
+| SNK | Neo Geo, Neo Geo Pocket, Neo Geo Pocket Color |
+| Arcade | MAME 2003-Plus and FinalBurn Neo (one Arcade list), Capcom CPS1, CPS2, CPS3, Sammy Atomiswave |
+| Other | Commodore Amiga, PICO-8 |
+
+Nintendo 64, Dreamcast, NAOMI, Atomiswave and PSP run many games but not the heaviest: see
+[tested games](blinkui/deploy/paperplane/release/docs/tested-games.md). Folder names and BIOS files for each
+system: [the website](https://blinkui-os.github.io/BlinkUI/#systems) or the
+[guide](blinkui/deploy/paperplane/release/docs/guide.md).
+
 No games, BIOS files or artwork are included or linked. Several emulators are non-commercial: BlinkUI is
 free and must never be sold.
 
