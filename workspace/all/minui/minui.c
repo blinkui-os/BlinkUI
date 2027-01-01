@@ -1498,7 +1498,7 @@ static void toggleFavourite(Entry* entry, unsigned long now) {
 #ifdef PP_INFO_SCREEN
 // BlinkUI (PaperPlane): game info screen. SELECT opens it on a game, B or SELECT closes it, no actions on it.
 // Data: <rom folder>/.media/<game>.png (art, fits 280x400) + <game>.txt (key=value lines:
-// title, year, maker, genre, players, about), written by tools/pp_media_export.py from RomM.
+// title, year, maker, genre, players, about), written by the BlinkUI Companion (Game info) or by hand.
 // <game> = file name without extension, or the folder name for a multi-disc folder. Works on both cards.
 #define INFO_ART_W 280
 #define INFO_ART_H 400
