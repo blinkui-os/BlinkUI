@@ -50,7 +50,8 @@ By hand instead: copy `Saves`, `.userdata` (save states and settings, hidden fol
 PC, write the new image as in step 1, start once, copy them back.
 
 ## 5. Limits
-- RG28XX only (other Anbernic devices: not tested, not supported).
+- Made for and tested on the RG28XX. Other H700 handhelds will get their own image in a future release:
+  do not write the RG28XX image to another device.
 - N64, Dreamcast/NAOMI/Atomiswave and PSP: many games run, heavy ones do not. See [Tested games](tested-games.md).
 - No Wi-Fi features and no scraping on the device.
 - Unsupported hobby project: no promises, best-effort answers.

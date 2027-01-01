@@ -65,7 +65,7 @@ It keeps everything that makes MinUI good and adds to it. It is not made or endo
 
 ## Differences to know about
 
-- BlinkUI is for the RG28XX only. MinUI's single card for many devices is not part of it
+- v0.1 is made for and tested on the RG28XX; other H700 handhelds will get their own images later. MinUI's single card for many devices is not part of it
 - Updating means flashing a new image, which starts the games card again: copy your games and Saves off first
   (an on-device updater that keeps everything is planned)
 - BIOS files and games are not included: the guides say which files each system needs
