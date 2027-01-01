@@ -11,9 +11,8 @@ endorsed by Shaun Inman (MinUI) or the PaperPlaneOS developers: please report pr
 MinUI's simple, clean menu on a fast modern system: about 2 seconds from power-on to the menu, more
 systems, and a few well-chosen extras.
 
-**Devices:** made for and tested on the Anbernic RG28XX. Other H700 handhelds (RG34XX, RG35XX, RG40XX and more)
-already run PaperPlaneOS, so they are next: each will get its own BlinkUI image in a future release. Please do
-not put the RG28XX image on another device.
+**Devices:** made for and tested on the Anbernic RG28XX. More H700 handhelds (RG34XX, RG35XX, RG40XX and others)
+are planned, each with its own BlinkUI image. Please do not put the RG28XX image on another device.
 
 - **Download**: the Releases page (card image, Companion, GPL source bundle).
 - **Guide**: [install, add games, use, update](blinkui/deploy/paperplane/release/docs/guide.md);
