@@ -20,12 +20,14 @@
 
 ///////////////////////////////
 
-void LOG_uptime(const char* what) { // BlinkUI: startup timing (seconds since kernel start)
+void LOG_uptime(const char* what) { // BlinkUI: startup timing (seconds since kernel start), PP_DIAG builds only
+#ifdef PP_DIAG
 	char buf[32] = "?";
 	FILE* f = fopen("/proc/uptime", "r");
 	if (f) { if (!fgets(buf, sizeof(buf), f)) buf[0] = 0; fclose(f); }
 	char* sp = strchr(buf, ' '); if (sp) *sp = 0;
 	LOG_info("[up %s] %s\n", buf, what);
+#endif
 }
 void LOG_note(int level, const char* fmt, ...) {
 	char buf[1024] = {0};
@@ -1104,6 +1106,7 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 	static int ppa_peak; // loudest sample since the last log line: 0 = the core sends silence
 	for (size_t i = 0; i < frame_count; i++) { int l = abs(frames[i].left), r = abs(frames[i].right);
 		if (l > ppa_peak) ppa_peak = l; if (r > ppa_peak) ppa_peak = r; }
+#ifdef PP_DIAG // audio diagnostics line every 5 s (dev builds)
 	uint32_t ppa_now = SDL_GetTicks();
 	if (ppa_now - ppa_last_log >= 5000) {
 		int fill = snd.frame_in - snd.frame_out; if (fill<0) fill += snd.frame_count;
@@ -1112,6 +1115,7 @@ size_t SND_batchSamples(const SND_Frame* frames, size_t frame_count) { // plat_s
 			ppa_underruns, ppa_empty, fill, snd.frame_count, drc_rate_est, drc_step, ppa_peak);
 		ppa_peak = 0; ppa_last_log = ppa_now; ppa_batches = 0; ppa_callbacks = 0; ppa_underruns = 0; ppa_empty = 0;
 	}
+#endif
 	
 	// LOG_info("%8i batching samples (%i frames)\n", ms(), frame_count);
 	

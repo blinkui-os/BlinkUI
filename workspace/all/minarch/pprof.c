@@ -1,3 +1,4 @@
+#ifdef PP_DIAG // dev builds only: release builds get the empty stubs at the end
 // BlinkUI: tiny sampling profiler (PP_PROF=1, 64-bit test builds). SIGPROF at 1 kHz of process CPU time, the
 // interrupted PC per thread kind is binned by shared object + 4 KB page (dladdr); summary written at exit
 // to $LOGS_PATH/pp-prof.txt. JIT code shows as "[anon]".
@@ -106,3 +107,9 @@ static void crash_start(void) {
 	int s[] = { SIGSEGV, SIGILL, SIGBUS, SIGABRT, SIGFPE };
 	for (int i = 0; i < 5; i++) sigaction(s[i], &sa, NULL);
 }
+
+#else
+static void prof_start(void) {}
+static void prof_stop(void) {}
+static void crash_start(void) {}
+#endif
