@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/brand/wordmark-light-background.png" alt="BlinkUI" width="420"></p>
 
-<p align="center"><b>Minimal(UI), Maximum Gaming.</b> Blink and you're playing.<br>
+<p align="center"><b>Min(imal)UI, Maximum Gaming.</b> Blink and you're playing.<br>
 <a href="https://blinkui-os.github.io/BlinkUI/">Website</a> · <a href="https://github.com/blinkui-os/BlinkUI/releases/latest">Download</a> · <a href="https://github.com/blinkui-os/BlinkUI/issues">Report a problem</a></p>
 
 # BlinkUI
