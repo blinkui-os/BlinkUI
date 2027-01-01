@@ -20,9 +20,15 @@ systems, and a few well-chosen extras.
   [blinkui/docs/RELEASE-licences.md](blinkui/docs/RELEASE-licences.md).
 
 ## New compared with MinUI
-**Systems MinUI does not support:** Nintendo 64, Dreamcast, NAOMI, Atomiswave, PSP, Mega-CD / Sega CD, 32X,
-Commodore Amiga, Capcom CPS1, CPS2 and CPS3, Neo Geo, and one Arcade list from two emulators (MAME 2003-Plus
-and FinalBurn Neo).
+**Systems MinUI does not support:**
+- Nintendo 64
+- Sega Mega-CD, Sega Super 32X, Sega Dreamcast, Sega NAOMI
+- Sammy Atomiswave
+- Sony PlayStation Portable
+- SNK Neo Geo
+- Capcom Play System 1, 2 and 3 (CPS1, CPS2, CPS3)
+- Commodore Amiga
+- Arcade: one list from two emulators, MAME 2003-Plus and FinalBurn Neo
 
 **Features:** favourites (Y), a game info screen (SELECT), TATE mode, a second SD card, regional folder names
 (a Mega Drive folder shows as Mega Drive, a Genesis folder as Genesis), HDMI that follows the cable mid-game,
