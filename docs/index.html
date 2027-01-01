@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BlinkUI: free custom firmware for retro handhelds</title>
-<meta name="description" content="Free, minimal custom firmware for retro handhelds, starting with the Anbernic RG28XX. About 2.5 seconds from power-on to the menu.">
+<meta name="description" content="Free, minimal custom firmware for retro handhelds, starting with the Anbernic RG28XX. Under 2 seconds from power-on to the menu.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22 shape-rendering=%22crispEdges%22 role=%22img%22 aria-label=%22BlinkUI%22%3E%3Crect x=%222%22 y=%220%22 width=%2228%22 height=%2232%22 fill=%22%23b3134f%22/%3E%3Crect x=%221%22 y=%221%22 width=%2230%22 height=%2230%22 fill=%22%23b3134f%22/%3E%3Crect x=%220%22 y=%222%22 width=%2232%22 height=%2228%22 fill=%22%23b3134f%22/%3E%3Crect x=%226%22 y=%2212%22 width=%228%22 height=%223%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%2219%22 y=%229%22 width=%226%22 height=%228%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%229%22 y=%2221%22 width=%222%22 height=%222%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%2211%22 y=%2223%22 width=%2210%22 height=%222%22 fill=%22%23f4f4f4%22/%3E%3Crect x=%2221%22 y=%2221%22 width=%222%22 height=%222%22 fill=%22%23f4f4f4%22/%3E%3C/svg%3E">
 <meta property="og:title" content="BlinkUI">
 <meta property="og:description" content="Free custom firmware for retro handhelds. Minimal(UI), Maximum Gaming.">
@@ -96,10 +96,11 @@ tbody td strong { color: var(--accent); }
 
 .pair { display: grid; gap: 4rem; }
 .pair > div { min-width: 0; }
+p + .plain { margin-top: 1rem; }
 .plain { padding-left: 1.4rem; list-style: square; }
 .plain li + li { margin-top: .6rem; }
 .plain li::marker { color: var(--accent); }
-.text p + p { margin-top: 1rem; }
+.text p + p, .text ul + p { margin-top: 1rem; }
 details { border-bottom: 4px solid var(--line); }
 summary { padding: 1.1rem 0; font-size: 1.125rem; line-height: 1.5; cursor: pointer; }
 summary::marker { color: var(--accent); }
@@ -107,6 +108,9 @@ details p { padding-bottom: 1.25rem; color: var(--soft); }
 .end { display: grid; gap: 3rem; padding: clamp(3.5rem, 8vw, 6rem) 0; align-items: center; }
 .end .mark .eye { fill: #ffb3ca; }
 .end .big { width: min(100%, 15rem); height: auto; }
+
+td:last-child code { padding: 0; background: none; font-size: .8em; white-space: nowrap; overflow-wrap: normal; }
+.tablenote { margin-top: 1.5rem; }
 
 /* Logo artwork, recoloured per theme */
 .raspberry { --t: #b3134f; --c: #f4f4f4; --k: #1a1a1a; --e: #ff86aa; --b: #b3134f; }
@@ -211,15 +215,42 @@ section .text + .row { margin-top: 3rem; }
     <div class="wrap">
       <h2>Minimal UI, big library</h2>
       <div class="features">
-        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="0" width="4" height="1" fill="currentColor"/><rect x="5" y="1" width="4" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="3" y="3" width="4" height="1" fill="currentColor"/><rect x="2" y="4" width="9" height="1" fill="currentColor"/><rect x="1" y="5" width="8" height="1" fill="currentColor"/><rect x="4" y="6" width="4" height="1" fill="currentColor"/><rect x="3" y="7" width="4" height="1" fill="currentColor"/><rect x="2" y="8" width="4" height="1" fill="currentColor"/><rect x="2" y="9" width="3" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/><rect x="1" y="11" width="1" height="1" fill="currentColor"/></svg><h3>On in about 2.5 seconds</h3><p>From pressing power to seeing the menu.</p></div>
-        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="5" height="1" fill="currentColor"/><rect x="7" y="0" width="5" height="1" fill="currentColor"/><rect x="0" y="1" width="5" height="1" fill="currentColor"/><rect x="7" y="1" width="5" height="1" fill="currentColor"/><rect x="0" y="2" width="5" height="1" fill="currentColor"/><rect x="7" y="2" width="5" height="1" fill="currentColor"/><rect x="0" y="3" width="5" height="1" fill="currentColor"/><rect x="7" y="3" width="5" height="1" fill="currentColor"/><rect x="0" y="4" width="5" height="1" fill="currentColor"/><rect x="7" y="4" width="5" height="1" fill="currentColor"/><rect x="0" y="7" width="5" height="1" fill="currentColor"/><rect x="9" y="7" width="1" height="1" fill="currentColor"/><rect x="0" y="8" width="5" height="1" fill="currentColor"/><rect x="9" y="8" width="1" height="1" fill="currentColor"/><rect x="0" y="9" width="5" height="1" fill="currentColor"/><rect x="7" y="9" width="5" height="1" fill="currentColor"/><rect x="0" y="10" width="5" height="1" fill="currentColor"/><rect x="9" y="10" width="1" height="1" fill="currentColor"/><rect x="0" y="11" width="5" height="1" fill="currentColor"/><rect x="9" y="11" width="1" height="1" fill="currentColor"/></svg><h3>More systems</h3><p>MinUI’s systems, plus Dreamcast, NAOMI, Atomiswave, PSP, N64, Amiga and PICO&#8209;8.</p></div>
-        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="1" fill="currentColor"/><rect x="4" y="1" width="4" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="5" y="4" width="2" height="1" fill="currentColor"/><rect x="5" y="5" width="2" height="1" fill="currentColor"/><rect x="5" y="6" width="2" height="1" fill="currentColor"/><rect x="5" y="7" width="2" height="1" fill="currentColor"/><rect x="1" y="8" width="10" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="2" height="1" fill="currentColor"/><rect x="3" y="10" width="6" height="1" fill="currentColor"/><rect x="10" y="10" width="2" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Plenty of arcade</h3><p>MAME 2003-Plus, FBNeo, CPS1, CPS2, CPS3 and Neo Geo.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="6" y="0" width="4" height="1" fill="currentColor"/><rect x="5" y="1" width="4" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="3" y="3" width="4" height="1" fill="currentColor"/><rect x="2" y="4" width="9" height="1" fill="currentColor"/><rect x="1" y="5" width="8" height="1" fill="currentColor"/><rect x="4" y="6" width="4" height="1" fill="currentColor"/><rect x="3" y="7" width="4" height="1" fill="currentColor"/><rect x="2" y="8" width="4" height="1" fill="currentColor"/><rect x="2" y="9" width="3" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/><rect x="1" y="11" width="1" height="1" fill="currentColor"/></svg><h3>On in under 2 seconds</h3><p>From pressing power to seeing the menu.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="5" height="1" fill="currentColor"/><rect x="7" y="0" width="5" height="1" fill="currentColor"/><rect x="0" y="1" width="5" height="1" fill="currentColor"/><rect x="7" y="1" width="5" height="1" fill="currentColor"/><rect x="0" y="2" width="5" height="1" fill="currentColor"/><rect x="7" y="2" width="5" height="1" fill="currentColor"/><rect x="0" y="3" width="5" height="1" fill="currentColor"/><rect x="7" y="3" width="5" height="1" fill="currentColor"/><rect x="0" y="4" width="5" height="1" fill="currentColor"/><rect x="7" y="4" width="5" height="1" fill="currentColor"/><rect x="0" y="7" width="5" height="1" fill="currentColor"/><rect x="9" y="7" width="1" height="1" fill="currentColor"/><rect x="0" y="8" width="5" height="1" fill="currentColor"/><rect x="9" y="8" width="1" height="1" fill="currentColor"/><rect x="0" y="9" width="5" height="1" fill="currentColor"/><rect x="7" y="9" width="5" height="1" fill="currentColor"/><rect x="0" y="10" width="5" height="1" fill="currentColor"/><rect x="9" y="10" width="1" height="1" fill="currentColor"/><rect x="0" y="11" width="5" height="1" fill="currentColor"/><rect x="9" y="11" width="1" height="1" fill="currentColor"/></svg><h3>More systems</h3><p>Dreamcast, NAOMI, Atomiswave, PSP, N64, Amiga, Mega&#8209;CD and 32X join MinUI’s line-up.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="1" fill="currentColor"/><rect x="4" y="1" width="4" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="5" y="4" width="2" height="1" fill="currentColor"/><rect x="5" y="5" width="2" height="1" fill="currentColor"/><rect x="5" y="6" width="2" height="1" fill="currentColor"/><rect x="5" y="7" width="2" height="1" fill="currentColor"/><rect x="1" y="8" width="10" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="2" height="1" fill="currentColor"/><rect x="3" y="10" width="6" height="1" fill="currentColor"/><rect x="10" y="10" width="2" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Plenty of arcade</h3><p>MAME 2003-Plus and FinalBurn Neo share one Arcade list, alongside CPS1, CPS2, CPS3 and Neo Geo.</p></div>
         <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="12" height="1" fill="currentColor"/><rect x="0" y="1" width="12" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="10" y="2" width="2" height="1" fill="currentColor"/><rect x="0" y="3" width="2" height="1" fill="currentColor"/><rect x="10" y="3" width="2" height="1" fill="currentColor"/><rect x="0" y="4" width="2" height="1" fill="currentColor"/><rect x="10" y="4" width="2" height="1" fill="currentColor"/><rect x="0" y="5" width="2" height="1" fill="currentColor"/><rect x="10" y="5" width="2" height="1" fill="currentColor"/><rect x="0" y="6" width="2" height="1" fill="currentColor"/><rect x="10" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="5" y="9" width="2" height="1" fill="currentColor"/><rect x="3" y="10" width="6" height="1" fill="currentColor"/><rect x="3" y="11" width="6" height="1" fill="currentColor"/></svg><h3>HDMI out</h3><p>Plug in mid-game and the picture and sound move to the TV.</p></div>
-        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="currentColor"/><rect x="5" y="1" width="2" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="1" y="5" width="10" height="1" fill="currentColor"/><rect x="2" y="6" width="8" height="1" fill="currentColor"/><rect x="2" y="7" width="8" height="1" fill="currentColor"/><rect x="2" y="8" width="8" height="1" fill="currentColor"/><rect x="1" y="9" width="4" height="1" fill="currentColor"/><rect x="7" y="9" width="4" height="1" fill="currentColor"/><rect x="1" y="10" width="3" height="1" fill="currentColor"/><rect x="8" y="10" width="3" height="1" fill="currentColor"/><rect x="1" y="11" width="1" height="1" fill="currentColor"/><rect x="10" y="11" width="1" height="1" fill="currentColor"/></svg><h3>Find games quickly</h3><p>Press Y to add a game to the Favourites menu. Recently Played and curated Collections are there too.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="currentColor"/><rect x="5" y="1" width="2" height="1" fill="currentColor"/><rect x="4" y="2" width="4" height="1" fill="currentColor"/><rect x="4" y="3" width="4" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="1" y="5" width="10" height="1" fill="currentColor"/><rect x="2" y="6" width="8" height="1" fill="currentColor"/><rect x="2" y="7" width="8" height="1" fill="currentColor"/><rect x="2" y="8" width="8" height="1" fill="currentColor"/><rect x="1" y="9" width="4" height="1" fill="currentColor"/><rect x="7" y="9" width="4" height="1" fill="currentColor"/><rect x="1" y="10" width="3" height="1" fill="currentColor"/><rect x="8" y="10" width="3" height="1" fill="currentColor"/><rect x="1" y="11" width="1" height="1" fill="currentColor"/><rect x="10" y="11" width="1" height="1" fill="currentColor"/></svg><h3>Find games quickly</h3><p>Press Y to add a game to the Favourites menu, or to remove it. Recently Played and curated Collections are there too.</p></div>
         <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="12" height="1" fill="currentColor"/><rect x="0" y="1" width="12" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="9" y="2" width="3" height="1" fill="currentColor"/><rect x="0" y="3" width="2" height="1" fill="currentColor"/><rect x="3" y="3" width="4" height="1" fill="currentColor"/><rect x="9" y="3" width="3" height="1" fill="currentColor"/><rect x="0" y="4" width="2" height="1" fill="currentColor"/><rect x="9" y="4" width="3" height="1" fill="currentColor"/><rect x="0" y="5" width="2" height="1" fill="currentColor"/><rect x="3" y="5" width="6" height="1" fill="currentColor"/><rect x="10" y="5" width="2" height="1" fill="currentColor"/><rect x="0" y="6" width="2" height="1" fill="currentColor"/><rect x="10" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="7" width="2" height="1" fill="currentColor"/><rect x="3" y="7" width="6" height="1" fill="currentColor"/><rect x="10" y="7" width="2" height="1" fill="currentColor"/><rect x="0" y="8" width="2" height="1" fill="currentColor"/><rect x="10" y="8" width="2" height="1" fill="currentColor"/><rect x="0" y="9" width="2" height="1" fill="currentColor"/><rect x="3" y="9" width="4" height="1" fill="currentColor"/><rect x="10" y="9" width="2" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Game info</h3><p>Press SELECT for box art, year, maker, genre, players and a description.</p></div>
         <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="5" height="1" fill="currentColor"/><rect x="0" y="2" width="7" height="1" fill="currentColor"/><rect x="0" y="3" width="12" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="0" y="5" width="2" height="1" fill="currentColor"/><rect x="10" y="5" width="2" height="1" fill="currentColor"/><rect x="0" y="6" width="12" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/></svg><h3>Names you grew up with</h3><p>“Mega Drive” or “Genesis”? The menu shows your folder’s name. <code>genesis</code>, <code>snes</code> and <code>psx</code> work too.</p></div>
-        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="7" height="1" fill="currentColor"/><rect x="4" y="3" width="2" height="1" fill="currentColor"/><rect x="9" y="3" width="2" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="10" y="4" width="1" height="1" fill="currentColor"/><rect x="1" y="5" width="6" height="1" fill="currentColor"/><rect x="10" y="5" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="10" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="7" width="1" height="1" fill="currentColor"/><rect x="6" y="7" width="1" height="1" fill="currentColor"/><rect x="1" y="8" width="1" height="1" fill="currentColor"/><rect x="6" y="8" width="1" height="1" fill="currentColor"/><rect x="1" y="9" width="1" height="1" fill="currentColor"/><rect x="6" y="9" width="1" height="1" fill="currentColor"/><rect x="1" y="10" width="1" height="1" fill="currentColor"/><rect x="6" y="10" width="1" height="1" fill="currentColor"/><rect x="1" y="11" width="6" height="1" fill="currentColor"/></svg><h3>TATE mode</h3><p>Turn the handheld on its side for vertical arcade games.</p></div>
-        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="0" width="8" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="4" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="5" height="1" fill="currentColor"/><rect x="0" y="3" width="12" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="0" y="5" width="12" height="1" fill="currentColor"/><rect x="0" y="6" width="12" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Second SD card</h3><p>Keep your games on a card of their own.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="7" height="1" fill="currentColor"/><rect x="4" y="3" width="2" height="1" fill="currentColor"/><rect x="9" y="3" width="2" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="10" y="4" width="1" height="1" fill="currentColor"/><rect x="1" y="5" width="6" height="1" fill="currentColor"/><rect x="10" y="5" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="10" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="7" width="1" height="1" fill="currentColor"/><rect x="6" y="7" width="1" height="1" fill="currentColor"/><rect x="1" y="8" width="1" height="1" fill="currentColor"/><rect x="6" y="8" width="1" height="1" fill="currentColor"/><rect x="1" y="9" width="1" height="1" fill="currentColor"/><rect x="6" y="9" width="1" height="1" fill="currentColor"/><rect x="1" y="10" width="1" height="1" fill="currentColor"/><rect x="6" y="10" width="1" height="1" fill="currentColor"/><rect x="1" y="11" width="6" height="1" fill="currentColor"/></svg><h3>TATE mode</h3><p>Turns the picture to fill the screen for vertical arcade games, with the d-pad at the top or bottom.</p></div>
+        <div><svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="0" width="8" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="4" height="1" fill="currentColor"/><rect x="0" y="2" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="5" height="1" fill="currentColor"/><rect x="0" y="3" width="12" height="1" fill="currentColor"/><rect x="0" y="4" width="12" height="1" fill="currentColor"/><rect x="0" y="5" width="12" height="1" fill="currentColor"/><rect x="0" y="6" width="12" height="1" fill="currentColor"/><rect x="0" y="7" width="12" height="1" fill="currentColor"/><rect x="0" y="8" width="12" height="1" fill="currentColor"/><rect x="0" y="9" width="12" height="1" fill="currentColor"/><rect x="0" y="10" width="12" height="1" fill="currentColor"/><rect x="0" y="11" width="12" height="1" fill="currentColor"/></svg><h3>Second SD card</h3><p>Games on a second card appear in the same menu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kept">
+    <div class="wrap pair">
+      <div>
+        <h2>Still minimal</h2>
+        <p>The things that make MinUI a joy, kept as they are:</p>
+        <ul class="plain">
+          <li>No settings to learn, and one in-game menu for every system</li>
+          <li>Clean game names, with no file extensions or region tags</li>
+          <li>Press POWER to sleep and wake</li>
+          <li>Picks up where you left off, even after powering off</li>
+          <li>Press X to resume from your last save state</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Quietly better</h2>
+        <p>Smaller things BlinkUI adds:</p>
+        <ul class="plain">
+          <li>Smoother audio on the RG28XX</li>
+          <li>Long game names scroll so you can read them</li>
+          <li>Use the d-pad to aim in light-gun games</li>
+          <li>Optional deep sleep</li>
+          <li>System files kept apart from your games, so you can’t delete them by accident</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -243,7 +274,7 @@ section .text + .row { margin-top: 3rem; }
       <ol class="steps">
         <li><h3>Download</h3><p>Get the <code>.img.xz</code> file from the <a href="https://github.com/blinkui-os/BlinkUI/releases/latest">v0.1 release</a>. There’s no need to unzip it.</p></li>
         <li><h3>Write it to a card</h3><p>Use Raspberry Pi Imager or balenaEtcher. This erases the card.</p></li>
-        <li><h3>Boot once</h3><p>Put the card in your RG28XX and turn it on. Wait for the menu, then turn it off.</p></li>
+        <li><h3>Boot once</h3><p>Put the card in your RG28XX and turn it on. The first start takes about 7 seconds while it sets up the card. When the menu appears, turn it off.</p></li>
         <li><h3>Copy your games</h3><p>Put the card back in your PC and copy games into the matching folders.</p></li>
       </ol>
       <p class="after text"><strong>Use a spare card.</strong> Keep your original one safe so you can always go back to the stock system.</p>
@@ -254,9 +285,9 @@ section .text + .row { margin-top: 3rem; }
     <div class="wrap">
       <h2>Make it yours</h2>
       <div class="routes">
-        <div><h3>Game info: quick route</h3><p>Fetches box art and basic details from libretro. No account needed.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/game-info.md#a-quick-no-account">Follow the quick route</a></p></div>
-        <div><h3>Game info: best route</h3><p>Uses Skraper on your PC, which adds descriptions as well.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/game-info.md#b-best-skraper">Follow the Skraper route</a></p></div>
-        <div><h3>Collections</h3><p>Use the BlinkUI Companion on your PC to build Best Of, Genre and Franchise lists from the games you have.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/collections.md">Collections guide</a></p></div>
+        <div><h3>Game info: quick route</h3><p>Fetches box art and details from libretro. No account needed. Descriptions are for PlayStation and PSP only.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/game-info.md#a-quick-no-account">Follow the quick route</a></p></div>
+        <div><h3>Game info: best route</h3><p>Uses Skraper on your PC, which adds descriptions as well. RomM works too.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/game-info.md#b-best-skraper">Follow the Skraper route</a></p></div>
+        <div><h3>Collections</h3><p>Use the BlinkUI Companion on your PC (or the collections script) to build Best Of, Genre and Franchise lists. It covers 10 systems, including Mega Drive, Master System, Game Gear and Game Boy.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/collections.md">Collections guide</a></p></div>
         <div><h3>File types</h3><p>Some systems are picky about formats, especially arcade and disc games.</p><p><a href="https://github.com/blinkui-os/BlinkUI/blob/main/blinkui/deploy/paperplane/release/docs/romsets.md">Which game files to use</a></p></div>
       </div>
     </div>
@@ -265,37 +296,42 @@ section .text + .row { margin-top: 3rem; }
   <section id="systems">
     <div class="wrap">
       <h2>Systems</h2>
-      <p class="text">Use whichever folder name you prefer: the menu shows the name you pick. Short names from other firmwares (shown under each) work too. BIOS files go in the matching <code>Bios</code> folder, which names the files it needs.</p>
+      <p class="text">Use the folder the card makes for you, or a name you know from other firmware, such as <code>genesis</code>, <code>snes</code> or <code>psx</code>. The menu shows the name you use.</p>
+      <!-- Checked against the v0.1 build on 31 December 2026 -->
       <table>
         <thead><tr><th scope="col">System</th><th scope="col">Folder names</th><th scope="col">BIOS needed?</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Famicom / NES</th><td>Nintendo Famicom, Nintendo NES, Nintendo Famicom Disk System<br><code>nes</code> <code>famicom</code> <code>fc</code> <code>fds</code></td><td>Disk System games only</td></tr>
-          <tr><th scope="row">Super Famicom / SNES</th><td>Nintendo Super Famicom, Nintendo SNES, Nintendo Super Famicom - accurate, Nintendo SNES - accurate<br><code>snes</code> <code>sfc</code> <code>superfamicom</code></td><td>No</td></tr>
-          <tr><th scope="row">Game Boy, Game Boy Color, Super Game Boy</th><td>Nintendo Game Boy, Nintendo Game Boy Color, Nintendo Super Game Boy<br><code>gb</code> <code>gbc</code> <code>sgb</code></td><td>No</td></tr>
-          <tr><th scope="row">Game Boy Advance</th><td>Nintendo Game Boy Advance, Nintendo Game Boy Advance - mGBA<br><code>gba</code></td><td>Optional</td></tr>
-          <tr><th scope="row">Virtual Boy</th><td>Nintendo Virtual Boy<br><code>vb</code> <code>virtualboy</code></td><td>No</td></tr>
-          <tr><th scope="row">Pokémon Mini</th><td>Nintendo Pokemon Mini<br><code>pokemini</code></td><td>Optional</td></tr>
-          <tr><th scope="row">Nintendo 64</th><td>Nintendo 64<br><code>n64</code></td><td>No</td></tr>
-          <tr><th scope="row">Master System / Mark III, SG-1000</th><td>Sega SG-1000, Sega Mark III, Sega Master System<br><code>sg1000</code> <code>sg-1000</code> <code>mastersystem</code> <code>sms</code> <code>markiii</code></td><td>No</td></tr>
-          <tr><th scope="row">Game Gear</th><td>Sega Game Gear<br><code>gamegear</code> <code>gg</code></td><td>No</td></tr>
-          <tr><th scope="row">Mega Drive / Genesis</th><td>Sega Mega Drive, Sega Genesis<br><code>megadrive</code> <code>md</code> <code>genesis</code></td><td>No</td></tr>
-          <tr><th scope="row">Mega-CD / Sega CD</th><td>Sega Mega-CD, Sega CD<br><code>megacd</code> <code>segacd</code></td><td>Yes</td></tr>
-          <tr><th scope="row">Super 32X / 32X</th><td>Sega Super 32X, Sega 32X<br><code>sega32x</code> <code>32x</code></td><td>No</td></tr>
-          <tr><th scope="row">Dreamcast</th><td>Sega Dreamcast<br><code>dreamcast</code> <code>dc</code></td><td>Yes</td></tr>
-          <tr><th scope="row">NAOMI</th><td>Sega NAOMI<br><code>naomi</code></td><td>Yes</td></tr>
-          <tr><th scope="row">Atomiswave</th><td>Sammy Atomiswave<br><code>atomiswave</code></td><td>Yes</td></tr>
-          <tr><th scope="row">PC Engine / TurboGrafx-16</th><td>NEC PC Engine, NEC TurboGrafx-16<br><code>pcengine</code> <code>pce</code> <code>tg16</code> <code>tg-16</code> <code>turbografx16</code></td><td>No</td></tr>
-          <tr><th scope="row">PC Engine CD / TurboGrafx-CD</th><td>NEC PC Engine CD, NEC TurboGrafx-CD<br><code>pcenginecd</code> <code>pcecd</code> <code>tg-cd</code> <code>tgcd</code> <code>turbografxcd</code></td><td>Yes</td></tr>
-          <tr><th scope="row">PlayStation</th><td>Sony PlayStation<br><code>psx</code> <code>ps1</code> <code>ps</code></td><td>Optional</td></tr>
-          <tr><th scope="row">PSP</th><td>Sony PSP<br><code>psp</code></td><td>No (included)</td></tr>
-          <tr><th scope="row">Neo Geo</th><td>SNK Neo Geo<br><code>neogeo</code></td><td>Yes</td></tr>
-          <tr><th scope="row">Neo Geo Pocket and Color</th><td>SNK Neo Geo Pocket, SNK Neo Geo Pocket Color<br><code>ngp</code> <code>ngpc</code></td><td>No</td></tr>
-          <tr><th scope="row">Arcade (MAME 2003-Plus, FBNeo)</th><td>Arcade, Arcade<br><code>mame</code> <code>mame2003plus</code> <code>fbneo</code> <code>fbn</code> <code>fba</code></td><td>Neo Geo games only</td></tr>
-          <tr><th scope="row">Capcom CPS1, CPS2, CPS3</th><td>Capcom CPS1, Capcom CPS2, Capcom CPS3<br><code>cps1</code> <code>cps2</code> <code>cps3</code></td><td>No</td></tr>
-          <tr><th scope="row">Amiga</th><td>Commodore Amiga<br><code>amiga</code></td><td>Yes</td></tr>
-          <tr><th scope="row">PICO-8</th><td>PICO-8<br><code>pico8</code> <code>pico-8</code></td><td>No</td></tr>
+          <tr><th scope="row">NES</th><td>NES, Famicom</td><td>No</td></tr>
+          <tr><th scope="row">Famicom Disk System</th><td>Famicom Disk System, <code>fds</code></td><td><strong>Yes</strong><br><code>disksys.rom</code></td></tr>
+          <tr><th scope="row">Super Nintendo</th><td>SNES, Super Famicom, <code>snes</code></td><td>No</td></tr>
+          <tr><th scope="row">Super Nintendo (accurate emulator)</th><td>SNES - accurate, Super Famicom - accurate</td><td>No</td></tr>
+          <tr><th scope="row">Nintendo 64</th><td>Nintendo 64, <code>n64</code></td><td>No</td></tr>
+          <tr><th scope="row">Game Boy and Color</th><td>Game Boy, Game Boy Color</td><td>No</td></tr>
+          <tr><th scope="row">Super Game Boy</th><td>Super Game Boy, <code>sgb</code></td><td>No</td></tr>
+          <tr><th scope="row">Game Boy Advance</th><td>Game Boy Advance</td><td>Optional</td></tr>
+          <tr><th scope="row">Virtual Boy</th><td>Virtual Boy, <code>vb</code></td><td>No</td></tr>
+          <tr><th scope="row">Pokémon mini</th><td>Pokemon Mini, <code>pokemini</code></td><td>Optional</td></tr>
+          <tr><th scope="row">Master System and SG&#8209;1000</th><td>Master System, Mark III, SG-1000</td><td>No</td></tr>
+          <tr><th scope="row">Game Gear</th><td>Game Gear</td><td>No</td></tr>
+          <tr><th scope="row">Mega Drive</th><td>Mega Drive, Genesis, <code>megadrive</code>, <code>genesis</code></td><td>No</td></tr>
+          <tr><th scope="row">Mega&#8209;CD</th><td>Mega-CD, Sega CD, <code>megacd</code>, <code>segacd</code></td><td><strong>Yes</strong></td></tr>
+          <tr><th scope="row">32X</th><td>Super 32X, 32X, <code>32x</code></td><td>No</td></tr>
+          <tr><th scope="row">Dreamcast</th><td>Dreamcast, <code>dreamcast</code></td><td><strong>Yes</strong><br><code>dc_boot.bin</code></td></tr>
+          <tr><th scope="row">NAOMI</th><td>NAOMI</td><td><strong>Yes</strong></td></tr>
+          <tr><th scope="row">Atomiswave</th><td>Atomiswave</td><td><strong>Yes</strong></td></tr>
+          <tr><th scope="row">PlayStation</th><td>PlayStation, <code>psx</code></td><td>Optional</td></tr>
+          <tr><th scope="row">PSP</th><td>PSP, <code>psp</code></td><td>No</td></tr>
+          <tr><th scope="row">PC Engine</th><td>PC Engine, TurboGrafx-16, <code>tg16</code></td><td>No</td></tr>
+          <tr><th scope="row">PC Engine CD</th><td>PC Engine CD, TurboGrafx-CD, <code>pcecd</code></td><td><strong>Yes</strong><br><code>syscard3.pce</code></td></tr>
+          <tr><th scope="row">Neo Geo</th><td>Neo Geo</td><td><strong>Yes</strong><br><code>neogeo.zip</code></td></tr>
+          <tr><th scope="row">Neo Geo Pocket and Color</th><td>Neo Geo Pocket, Neo Geo Pocket Color, <code>ngp</code>, <code>ngpc</code></td><td>No</td></tr>
+          <tr><th scope="row">Arcade</th><td>Arcade (MAME), Arcade (FBN), <code>mame</code>, <code>fbneo</code></td><td>Some games</td></tr>
+          <tr><th scope="row">CPS1, CPS2, CPS3</th><td>CPS1, CPS2, CPS3, <code>cps2</code></td><td>No</td></tr>
+          <tr><th scope="row">Amiga</th><td>Amiga, <code>amiga</code></td><td><strong>Yes</strong></td></tr>
+          <tr><th scope="row">PICO&#8209;8</th><td>PICO-8, <code>pico8</code></td><td>No</td></tr>
         </tbody>
       </table>
+      <p class="text soft tablenote">Where a BIOS is optional, games run without one, but a real one can be more compatible. Any folder name ending in a system tag also works, such as <code>My Mega Drive (MD)</code>.</p>
     </div>
   </section>
 
@@ -312,9 +348,15 @@ section .text + .row { margin-top: 3rem; }
       <div>
       <h2>Updating</h2>
       <div class="text">
-        <p>In v0.1, updating means writing the card again, which erases it. First copy these two folders to your PC, along with any games stored on the same card:</p>
-        <p><code>Saves</code> and <code>.userdata</code></p>
-        <p>Write the new version, boot once, then copy everything back. <code>.userdata</code> is a hidden folder, so turn on hidden files if you can’t see it.</p>
+        <p>In v0.1, updating means writing the card again, which <strong>erases everything on it, including your games</strong>. First copy these folders to your PC:</p>
+        <ul class="plain">
+          <li><code>Saves</code></li>
+          <li><code>.userdata</code> (hidden)</li>
+          <li><code>Bios</code></li>
+          <li><code>Roms</code>, including the hidden <code>.media</code> folders that hold your game info</li>
+          <li><code>Collections</code></li>
+        </ul>
+        <p>Turn on hidden files on your PC so nothing gets missed. Write the new version, boot once, then copy everything back.</p>
         <p>An on-device updater is coming in v0.2.</p>
       </div>
       </div>
@@ -336,7 +378,7 @@ section .text + .row { margin-top: 3rem; }
       <div>
       <h2>FAQ</h2>
       <div class="text">
-        <details><summary>Where do BIOS files go?</summary><p>Each system has its own folder inside <code>Bios</code>. The README in that folder names the exact files it needs. BlinkUI doesn’t include any BIOS files.</p></details>
+        <details><summary>Where do BIOS files go?</summary><p>Each system has its own folder inside <code>Bios</code>. The README in that folder names the exact files it needs. NAOMI and Atomiswave files go in <code>Bios/DC/dc</code>, with the Dreamcast ones. BlinkUI doesn’t include any BIOS files.</p></details>
         <details><summary>Why is the menu empty?</summary><p>Empty folders are hidden. Add a game to a system’s folder and that system will appear.</p></details>
         <details><summary>Does it work on other devices?</summary><p>Not yet. v0.1 is for the RG28XX only, so please don’t write it to a card for another handheld. Support for more devices is planned.</p></details>
       </div>
@@ -354,6 +396,7 @@ section .text + .row { margin-top: 3rem; }
           <li><a href="https://github.com/shauninman/MinUI">MinUI</a> by Shaun Inman</li>
           <li><a href="https://github.com/PaperPlaneOS/paperplane">PaperPlaneOS</a>, licensed under GPL&#8209;3.0</li>
           <li>The libretro emulator authors, whose cores each keep their own licence</li>
+          <li>For non-commercial use only: PicoDrive, Snes9x 2005 Plus, FinalBurn Neo, FB Alpha 2012 and MAME 2003-Plus</li>
         </ul>
         <p style="margin-top:1rem"><a href="https://github.com/blinkui-os/BlinkUI">Get the BlinkUI source code</a></p>
         <p><strong>No games, BIOS or artwork included.</strong></p>
