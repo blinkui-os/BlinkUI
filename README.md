@@ -8,9 +8,8 @@
 **BlinkUI is an unofficial MinUI fork on a PaperPlaneOS base, for the Anbernic RG28XX.** It is not made or
 endorsed by Shaun Inman (MinUI) or the PaperPlaneOS developers: please report problems here, not to them.
 
-MinUI's simple menu on a fast modern system: about 2.5 s to the menu, HDMI out, Dreamcast, NAOMI, Atomiswave
-and PSP, favourites, recently played, collections, a game info screen, TATE mode for vertical arcade games,
-and a PC Companion app that checks your card and fills in game info.
+MinUI's simple, clean menu on a fast modern system: about 2.5 seconds from power-on to the menu, more
+systems, and a few well-chosen extras.
 
 - **Download**: the Releases page (card image, Companion, GPL source bundle).
 - **Guide**: [install, add games, use, update](blinkui/deploy/paperplane/release/docs/guide.md);
@@ -19,6 +18,15 @@ and a PC Companion app that checks your card and fills in game info.
   [tested games](blinkui/deploy/paperplane/release/docs/tested-games.md).
 - **Build it yourself / licences**: [blinkui/README.md](blinkui/README.md),
   [blinkui/docs/RELEASE-licences.md](blinkui/docs/RELEASE-licences.md).
+
+## New compared with MinUI
+**Systems MinUI never had:** Nintendo 64, Dreamcast, NAOMI, Atomiswave, PSP, Mega-CD / Sega CD, 32X,
+Commodore Amiga, Capcom CPS1, CPS2 and CPS3, Neo Geo, and one Arcade list from two emulators (MAME 2003-Plus
+and FinalBurn Neo).
+
+**Features:** favourites (Y), a game info screen (SELECT), TATE mode, a second SD card, regional folder names
+(a Mega Drive folder shows as Mega Drive, a Genesis folder as Genesis), HDMI that follows the cable mid-game,
+and the PC Companion. Full list: [features](blinkui/deploy/paperplane/release/docs/features.md).
 
 ## Systems
 | Maker | Systems |
