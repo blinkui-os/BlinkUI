@@ -18,7 +18,7 @@ simply not been tried.
 | Game | Result | Notes |
 |---|---|---|
 | Virtua Tennis | Good | right speed with sound |
-| Cannon Spike | Good | needs the TV cable setting, which BlinkUI sets by default |
+| Cannon Spike | Good | right speed with sound |
 
 ## NAOMI and Atomiswave (Flycast)
 | Game | Result | Notes |
@@ -36,7 +36,6 @@ simply not been tried.
 
 ## Not supported
 - Heavy 3D arcade boards (Sega Model 2 and 3, NAOMI 2, Hikaru and similar): too heavy for this chip.
-- Nintendo DS.
 
 ## Tell us
 Played something that is not on this list? Open an issue with the game, the system folder and how it ran.
