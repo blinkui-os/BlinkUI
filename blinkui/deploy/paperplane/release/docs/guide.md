@@ -51,7 +51,7 @@ PC, write the new image as in step 1, start once, copy them back.
 
 ## 5. Limits
 - RG28XX only (other Anbernic devices: not tested, not supported).
-- N64, Dreamcast/NAOMI/Atomiswave and PSP: many games run, heavy ones do not. See tested-games.md.
+- N64, Dreamcast/NAOMI/Atomiswave and PSP: many games run, heavy ones do not. See [Tested games](tested-games.md).
 - No Wi-Fi features, no scraping on the device, no Nintendo DS.
 - Unsupported hobby project: no promises, best-effort answers.
 

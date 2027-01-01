@@ -49,7 +49,8 @@ PPSSPP assets (fonts, UI atlas, shaders) shipped in Bios/PSP/PPSSPP: part of PPS
 ## What has to be published with the release
 1. MinUI fork source (public repo), incl. the build scripts for image and cores.
 2. Our PUAE fork (public), our PPSSPP patch (in the repo).
-3. PaperPlane v0.2.0 source + kernel source mirror (or a written offer, mirror preferred).
+3. PaperPlane v0.2.0 source + kernel source mirror: tools/pp_gpl_sources.py makes the source bundle (release asset),
+   PaperPlane/menu git bundles + all pinned upstream archives + Debian sources + every core we build.
 4. CREDITS.txt inside the image (GAMES root) with this table and links; LICENSES/ folder with full texts.
 
 ## Collection lists shipped in the Companion (pc-tools/companion/sources, checked 2027-01-01)

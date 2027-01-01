@@ -63,4 +63,4 @@ Tip: if a game will not start in one arcade folder, try it in Arcade (FBN) (most
 
 ## Tested on the RG28XX
 Light systems (8/16-bit, GBA, PS1, PC Engine, Neo Geo) run full speed. N64, Dreamcast/NAOMI/Atomiswave and
-PSP depend on the game: see tested-games.md. Heavy 3D arcade boards are not supported.
+PSP depend on the game: see [Tested games](tested-games.md). Heavy 3D arcade boards are not supported.

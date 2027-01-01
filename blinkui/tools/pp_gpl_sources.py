@@ -126,7 +126,7 @@ def do_upstream(out, cache, rows, fails):
     git("checkout", "-q", PP_TAG, cwd=PP_SRC)
     pins = {}
     for f in pp_json_files():
-        if "debian-sets" in f:
+        if "debian-sets" in f or "/linux-firmware/" in f:   # firmware blobs: binary only, no source exists
             continue
         walk_pins(json.load(open(f)), pins)
     log(f"upstream: {len(pins)} pinned archives")
