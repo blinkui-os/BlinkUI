@@ -29,7 +29,7 @@ static SDL_Surface* screen;
 // a full-screen message right now (the work below runs between frames)
 static void show(char* msg) {
 	GFX_clear(screen);
-	GFX_blitMessage(font.large, msg, screen, NULL);
+	GFX_blitMessage(font.large, msg, screen, &(SDL_Rect){0,0,screen->w,screen->h}); // not NULL: see minui.c "Empty folder"
 	GFX_flip(screen);
 }
 
@@ -112,7 +112,7 @@ int main(int argc, char* argv[]) {
 		if (dirty) {
 			GFX_clear(screen);
 			GFX_blitHardwareGroup(screen, show_setting);
-			GFX_blitMessage(font.large, msg, screen, NULL);
+			GFX_blitMessage(font.large, msg, screen, &(SDL_Rect){0,0,screen->w,screen->h}); // not NULL: see minui.c "Empty folder"
 			if (show_setting) GFX_blitHardwareHints(screen, show_setting);
 			if (can_act) GFX_blitButtonGroup((char*[]){ "B","CANCEL", "A",ready?"ADD":"SET UP", NULL }, 1, screen, 1);
 			else GFX_blitButtonGroup((char*[]){ "B","BACK", NULL }, 1, screen, 1);

@@ -120,7 +120,7 @@ int main(int argc, char* argv[]) {
 		if (dirty) {
 			GFX_clear(screen);
 			GFX_blitHardwareGroup(screen, show_setting);
-			GFX_blitMessage(font.small, msg, screen, NULL);
+			GFX_blitMessage(font.small, msg, screen, &(SDL_Rect){0,0,screen->w,screen->h}); // not NULL: see minui.c "Empty folder"
 			if (show_setting) GFX_blitHardwareHints(screen, show_setting);
 			GFX_blitButtonGroup((char*[]){ "B","BACK", "A","TONE", NULL }, 1, screen, 1);
 			GFX_flip(screen);
