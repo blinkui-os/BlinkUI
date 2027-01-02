@@ -44,9 +44,9 @@ version often fails even if the name is right. Keep each folder to its own set:
 - **Capcom CPS1**: FB Alpha 0.2.97.29 set. **Capcom CPS2**: FB Alpha 0.2.97.28 set (modern FBNeo CPS2
   sets with .key files do NOT work here: put those in Arcade (FBN) instead).
 - **SNK Neo Geo**: FB Alpha 0.2.97.29 set + its neogeo.zip. Newer sets: use Arcade (FBN).
-- **Sega NAOMI** and **Sammy Atomiswave**: current MAME sets (zip, plus .chd for GD-ROM games, in a folder
+- **Arcade (NAOMI)** and **Arcade (AW)** (Sega NAOMI, Sammy Atomiswave): current MAME sets (zip, plus .chd for GD-ROM games, in a folder
   with the game's short name). naomi.zip / awbios.zip from the same MAME version, in Bios/DC/dc.
-The Arcade (MAME) and Arcade (FBN) folders show as one "Arcade" list in the menu, like original MinUI.
+The Arcade (MAME), Arcade (FBN), Arcade (NAOMI) and Arcade (AW) folders show as one "Arcade" list in the menu.
 
 Tip: if a game will not start in one arcade folder, try it in Arcade (FBN) (most games run there).
 

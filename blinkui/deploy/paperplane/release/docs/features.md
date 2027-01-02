@@ -31,8 +31,8 @@ It keeps everything that makes MinUI good and adds to it. It is not made or endo
 
 ### More systems
 - 3D systems, GPU-rendered: Dreamcast, Sega NAOMI, Sammy Atomiswave, PSP, Nintendo 64
-- Arcade: one "Arcade" list from two emulators (MAME 2003-Plus and FinalBurn Neo), plus Capcom CPS1, CPS2,
-  CPS3 and SNK Neo Geo
+- Arcade: one "Arcade" list for MAME 2003-Plus, FinalBurn Neo, Sega NAOMI and Sammy Atomiswave, plus Capcom
+  CPS1, CPS2, CPS3 and SNK Neo Geo
 - Commodore Amiga
 - Mega-CD and 32X
 - MAME starts without its warning screens
