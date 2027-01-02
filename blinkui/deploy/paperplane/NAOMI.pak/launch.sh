@@ -16,7 +16,10 @@ ROM="$1"
 case "$ROM" in *.arc) ROM="${ROM%%/Roms/*}/$(cat "$ROM")";; esac  # collection stub -> real game
 # the core reads BIOS/VMU from <Bios/TAG>/dc/: all three systems share Bios/DC (dc_boot, naomi.zip, awbios.zip)
 mkdir -p "$BIOS_PATH/DC" "$BIOS_PATH/$EMU_TAG/dc" "$SAVES_PATH/$EMU_TAG"
-grep -q " $BIOS_PATH/$EMU_TAG/dc " /proc/mounts || mount --bind "$BIOS_PATH/DC" "$BIOS_PATH/$EMU_TAG/dc"
+# NAOMI/AW: Bios/<TAG>/dc shows Bios/DC/dc (the folder the README names); DC reads it directly. Drop any old
+# bind first (v0.1.0 bound Bios/DC one level too high, so NAOMI/AW found no BIOS and crashed).
+umount "$BIOS_PATH/$EMU_TAG/dc" 2>/dev/null
+[ "$EMU_TAG" = DC ] || mount --bind "$BIOS_PATH/DC/dc" "$BIOS_PATH/$EMU_TAG/dc"
 # GPU at full clock while playing (panfrost devfreq; back to ondemand after)
 GOV=/sys/class/devfreq/1800000.gpu/governor
 OLDGOV=$(cat $GOV 2>/dev/null); echo performance > $GOV 2>/dev/null
